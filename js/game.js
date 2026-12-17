@@ -59,6 +59,9 @@
   };
   const btn = (t, fn, c = "btn") => h("button", { class: c, onclick: () => { SND.init(); SND.fx("click"); fn(); } }, t);
   let chatOn = false, relay = null, log = null;
+  // Жаңа шыққан терезеге алғашқы сәтте тиген кездейсоқ басу есептелмейді (телефонда сөз бен таңдау бір жерде тұрады)
+  const fresh = (e, ms = 650) => { e.fresh = performance.now() + ms; return e; };
+  ui.addEventListener("click", e => { if (!e.isTrusted || !e.detail) return; for (let x = e.target; x && x !== ui; x = x.parentNode) if (x.fresh > performance.now()) { e.stopPropagation(); e.preventDefault(); return; } }, true);
   let token = 0;                          // экран ауысқанда ескі сценарий тоқтайды
   const sleep = ms => { const t = token; return new Promise(r => setTimeout(() => t === token && r(), ms)); };
   const toast = t => { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 3600); };
@@ -79,7 +82,7 @@
   }
   addEventListener("pointermove", e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
   const cv = $("#air"), g = cv.getContext("2d");
-  const fit = () => { cv.width = innerWidth; cv.height = innerHeight; if (view) { view.size(); view.refit?.(); relay?.(); } }; addEventListener("resize", fit); fit();
+  const fit = () => { document.documentElement.style.setProperty("--vh", innerHeight / 100 + "px"); cv.width = innerWidth; cv.height = innerHeight; if (view) { view.size(); view.refit?.(); relay?.(); } }; addEventListener("resize", fit); fit();
   const drops = [...Array(130)].map(() => ({ x: Math.random(), y: Math.random(), z: .3 + Math.random() * .7 }));
   function frame(now) {
     const t = (now - born) / 1000; cx += (mx - cx) * .05; cy += (my - cy) * .05;
@@ -130,11 +133,14 @@
   function focus(who) {
     const a = view.act[who]; view.refit = () => focus(who); ui.querySelector(".phonecall")?.remove();
     if (!a) { view.wide(false, 1.06); return null; }
-    if (a.inset) { view.wide(false, 1.06); ui.append(inset(a.inset)); return "inset"; }
+    if (a.inset) { if (tall() && view.act.me) view.face("me", .5, .58, .7); else view.wide(false, 1.06); ui.append(inset(a.inset)); return "inset"; }
     view.enter(who); const left = a.x < 800, side = left ? .3 : .7;
-    view.face(who, tall() ? .5 : side, tall() ? .34 : .33, tall() ? .8 : .82);
+    view.face(who, tall() ? .5 : side, tall() ? .36 : .33, tall() ? .64 : .82);
     return tall() ? "b" : view.at(a)[0] < ui.clientWidth / 2 ? "l" : "r";
   }
+  // Тік экранда карточка сахнаның астын жабады: камера бетті карточканың үстіндегі бос жерге әкеледі
+  const cover = el => { if (!view || !tall()) return 0; const r = view.box.getBoundingClientRect(), top = el.offsetTop; view.pad = Math.max(0, r.bottom - top - 12); return Math.max(90, top - r.top); };
+  const above = (el, vis) => { const A = cover(el), H = view.H; view.face("me", .5, Math.min(.36, A * .5 / H), Math.max(vis, .24 * H / A)); };
   const inset = ([img, room]) => h("div", { class: "phonecall", html: `<div><img class="full" src="${STAGE.bg(room + "_b")}" alt=""><img class="bust" src="assets/actors/${img}.webp" alt=""></div>` });
   async function talk(lines, s) {
     const t = token;
@@ -143,7 +149,7 @@
       for (const [k, a] of Object.entries(view.act)) a.el?.classList.toggle("speak", k === role && !l.th);
       const p = h("p"), box = h("div", { class: "talk" + (l.who ? " say " + (side || "none") : " nar") + (l.th ? " th" : ""), role: "button", tabindex: "0", "aria-label": (l.who ? l.who + ": " : "") + l.t },
         l.who ? h("div", { class: "who" }, l.who) : null, p, h("span", { class: "go" }, U.next));
-      p.textContent = l.t; ui.append(box); if (l.who) SND.fx(l.th ? "paper" : "pop");
+      p.textContent = l.t; ui.append(box); if (tall()) { cover(box); view.refit(); } if (l.who) SND.fx(l.th ? "paper" : "pop");
       relay = () => { if (!box.isConnected || tall()) return; const side = box.classList.contains("l") ? "l" : box.classList.contains("r") ? "r" : ""; if (!side) return; // көпіршік бастың қасына тұрады, құйрығы сөйлеген адамға қарайды
         const [x, y, k] = view.at(view.act[role]), half = view.act[role].full * .13 * k, w = Math.min(600, ui.clientWidth * .42), bh = box.offsetHeight;
         const bx = side === "l" ? Math.min(ui.clientWidth - w - 24, x + half + 46) : Math.max(24, x - half - 46 - w), top = v => Math.max(tiny() ? 44 : 84, Math.min(innerHeight - bh - 40, v)); let by = Math.max(120, top(y - bh * .45));
@@ -204,7 +210,7 @@
       const pin = () => { if (!tray.querySelector(`[data-i="${i}"]`)) tray.append(h("button", { class: "pin", "data-i": i, title: it.name, "aria-label": it.name, html: STAGE.icon(it.o, s.id, n, i), onclick: () => zoom(it, b, STAGE.icon(it.o, s.id, n, i)) })); };
       const item = { x, y, b, seen: db.ev.includes(id), on: null };
       if (item.seen) { b.classList.add("seen"); pin(); }
-      b.onclick = () => { SND.init(); SND.fx("item"); const back = [...view.to]; view.ease = .09; view.look(x, y, Math.min(2.3, 300 / ph), false);
+      b.onclick = () => { if (over.firstChild || evidence.busy) return; evidence.busy = true; setTimeout(() => { evidence.busy = false; }, 600); SND.init(); SND.fx("item"); const back = [...view.to]; view.ease = .09; view.look(x, y, Math.min(2.3, 300 / ph), false);
         setTimeout(() => zoom(it, b, STAGE.icon(it.o, s.id, n, i), () => { view.ease = .045; if (item.on) item.on(); else view.look(...back); }), calm ? 0 : 430); item.mark?.();
         b.classList.add("seen"); if (!item.seen) note("ev", { it, pic: STAGE.icon(it.o, s.id, n, i) }); item.seen = true; pin(); if (!db.ev.includes(id)) { db.ev.push(id); save(); } };
       return item;
@@ -220,7 +226,7 @@
   function zoom(it, back, pic, then) {
     const close = () => { over.replaceChildren(); back?.focus({ preventScroll: true }); then?.(); }, b = btn(U.close, close);
     over.replaceChildren(h("div", { class: "zoom", role: "dialog", "aria-modal": "true", "aria-label": it.name }, h("div", { class: "exhibit", html: pic }), h("h3", {}, it.name), h("p", {}, it.t), b));
-    over.onclick = e => { if (e.target === over) close(); }; b.focus();
+    over.onclick = e => { if (e.target === over) close(); }; b.focus({ preventScroll: true });
   }
 
   /* ---------- ойын ---------- */
@@ -242,7 +248,7 @@
   async function play(s, p) {
     screen("play-on"); const n = nextNode(s, p), step = p.length, c = s.nodes[n], t = token, id = s.id + n, m = meters(s, p);
     db.cur = { s: s.id, p }; save(); chatFrom(s, p, n, `${step + 1}${U.step}`, `${c.year}. ${c.place}`); grade(m.honesty); STAGE.warm(id, fxOf(s, n)); c.acts.forEach((_, i) => STAGE.warm(s.id + nextNode(s, [...p, [n, i]]), []));
-    const v = go(id, moodOf(m), { enter: 1 }); v.wide(true, 1.22); v.wide(); SND.fx("paper"); await card(step ? c.year : s.title, step ? c.place : s.hero);
+    const v = go(id, moodOf(m), { enter: 1 }); if (tall()) { const o = Object.values(v.act).find(a => a.el && a.who !== "me") || v.act.me; v.look(o.x, o.y - (o.h || 600) * .62, 1.2, true); v.wide(); } else { v.wide(true, 1.22); v.wide(); } SND.fx("paper"); await card(step ? c.year : s.title, step ? c.place : s.hero);
     if (c.open) await cut(c.open); if (t !== token) return;
     v.enter("me"); SND.fx("step"); const tray = h("div", { class: "tray" }); ui.append(hud(s, c, p, m), tray);
     await talk(c.lines.filter(l => meets(l.when, s, p)), s); if (t !== token) return;
@@ -250,16 +256,16 @@
     /* Айғақтарды қарап шығу: заттар адамдардың алдына шығады, жоғарыдағы белгі әрқайсысына камераны апарады */
     { const out = new Set(c.lines.filter(l => meets(l.when, s, p)).flatMap(l => l.out || [])); Object.keys(v.act).forEach(k => out.has(k) || v.enter(k)); } v.box.classList.add("looking");
     const items = evidence(s, n, tray), left = () => items.filter(x => !x.seen);
-    const frameAll = () => { v.refit = frameAll; const q = left()[0]; if (tall() && q) v.look(q.x, q.y + 40, 1.1); else v.wide(); };
+    const frameAll = () => { v.refit = frameAll; const q = left()[0]; if (tall() && q) v.look(q.x, q.y + 60, 1.4, false, true); else v.wide(); };
     if (left().length) {
-      const cnt = h("b"), tip = h("div", { class: "ask tip" }, h("p", {}, U.look + " ", cnt), h("div", { class: "chips" }, ...items.map(x => { const b = h("button", { class: "chip" + (x.seen ? " on" : ""), "aria-label": U.look, onclick: () => x.b.click() }, x.seen ? "✓" : "?"); x.mark = () => { b.textContent = "✓"; b.classList.add("on"); count(); }; return b; })));
-      const count = () => { cnt.textContent = `${items.length - left().length} / ${items.length}`; }; count(); ui.append(tip); frameAll();
+      const cnt = h("b"), tip = h("div", { class: "ask tip" }, h("p", {}, U.look, " ", cnt), h("div", { class: "chips" }, ...items.map(x => { const b = h("button", { class: "chip" + (x.seen ? " on" : ""), "aria-label": U.look, onclick: () => x.b.click() }, x.seen ? "✓" : "?"); x.mark = () => { b.textContent = "✓"; b.classList.add("on"); count(); }; return b; })));
+      const count = () => { cnt.textContent = `${items.length - left().length} / ${items.length}`; }; count(); ui.append(fresh(tip, 450)); cover(tip); frameAll();
       await new Promise(done => items.forEach(x => x.on = () => { if (left().length) frameAll(); else done(); })); if (t !== token) return;
       items.forEach(x => { x.on = null; x.mark = null; }); tip.remove();
     }
-    v.box.classList.remove("looking"); document.activeElement?.blur(); const meShot = () => { v.refit = meShot; v.face("me", .5, tall() ? .34 : .25, tall() ? .8 : .86); for (const a of Object.values(v.act)) a.el?.classList.remove("dim"); }; meShot();
-    const acts = h("div", { class: "acts n" + c.acts.length }), ask = h("div", { class: "ask" }, h("h2", {}, c.lead ? U.actLead : U.act), acts); ui.append(ask);
-    const pick = await new Promise(done => c.acts.forEach((a, i) => acts.append(panel(s, n, a, i, () => done(i), can(s, p, a) ? "" : U.needT + " " + m.trust)))); if (t !== token) return;
+    v.box.classList.remove("looking"); document.activeElement?.blur(); const meShot = () => { v.refit = meShot; if (tall() && ask.isConnected) above(ask, .6); else v.face("me", .5, .25, .86); for (const a of Object.values(v.act)) a.el?.classList.remove("dim"); };
+    const acts = h("div", { class: "acts n" + c.acts.length }), ask = h("div", { class: "ask" }, h("h2", {}, c.lead ? U.actLead : U.act), acts); ui.append(fresh(ask, 750));
+    const pick = await new Promise(done => { c.acts.forEach((a, i) => acts.append(panel(s, n, a, i, () => done(i), can(s, p, a) ? "" : U.needT + " " + m.trust))); meShot(); }); if (t !== token) return;
     const a = c.acts[pick]; [...acts.children].forEach((b, i) => { b.disabled = true; b.classList.add(i === pick ? "pick" : "no"); });
     SND.fx("stamp"); if (a.k === "bad") { document.body.classList.add("shake"); SND.fx("beat"); }
     await sleep(480); ask.remove(); const H = STAGE.HERO[s.id];
@@ -267,15 +273,15 @@
     if (a.k === "good") v.pose("me", H + "_calm"); await talk([saidBy(s, a)], s); if (t !== token) return;
     note("act", { a, i: step }); await cut(a.fx, a.k, s.id, n); if (t !== token) return;
     if (a.k === "bad") v.pose("me", H + "_worry"); await talk([{ who: a.rw, t: a.re }], s); if (t !== token) return; note("res", { a });
-    v.pose("me", H + (a.k === "bad" ? "_worry" : a.k === "grey" ? "_phone" : "_calm")); v.face("me", .5, tall() ? .34 : .3, tall() ? .8 : .9);
+    v.pose("me", H + (a.k === "bad" ? "_worry" : a.k === "grey" ? "_phone" : "_calm")); if (!tall()) v.face("me", .5, .3, .9);
     const was = reach(s, p), q = [...p, [n, pick]], now = reach(s, q), shut = was.filter(o => !now.includes(o)), to = nextNode(s, q), end = to === "end", turned = !c.lead && !s.nodes[to]?.lead && /b$/.test(to) !== /b$/.test(n);
     SND.fx(a.k); apply(m, T.effects[a.k]); SND.mood(moodOf(m)); ui.querySelector(".track")?.replaceWith(track(s, q));
     db.cur = { s: s.id, p: q }; if (end) db.cur = { s: s.id, p }; save();
     const keys = (a.law || c.law).split(",").filter(k => k !== "none"), next = btn(U.next, () => end ? finish(s, q) : play(s, q));
     const lb = keys.length ? h("button", { class: "btn alt" }, U.lawBtn) : null; if (lb) lb.onclick = () => { SND.fx("paper"); lawView(keys, lb); };
-    ui.append(h("div", { class: "result " + a.k }, h("p", {}, a.r), h("p", { class: "mark" }, (c.lead ? U.led_ + ". " : a.need ? U.wonT + ". " : "") + (a.k === "good" ? U.clean : U.filed)),
+    ui.append(fresh(h("div", { class: "result " + a.k }, h("p", {}, a.r), h("p", { class: "mark" }, (c.lead ? U.led_ + ". " : a.need ? U.wonT + ". " : "") + (a.k === "good" ? U.clean : U.filed)),
       h("div", { class: "fork" }, h("span", { class: "to" }, end ? U.early : `${turned ? U.turned + ". " : ""}${U.nextScene}: ${s.nodes[to].place}`), ...shut.map(o => h("span", { class: "shut " + o }, `${U.closedNow}: `, h("s", {}, T.outcome[o])))),
-      keys.length ? h("p", { class: "law" }, keys.map(k => LAW[k].title).join(" / ")) : null, h("div", { class: "row" }, next, lb))); next.focus({ preventScroll: true });
+      keys.length ? h("p", { class: "law" }, keys.map(k => LAW[k].title).join(" / ")) : null, h("div", { class: "row" }, next, lb)))); if (tall()) { v.refit = () => { const r = ui.querySelector(".result"); if (r) above(r, .6); }; v.refit(); } next.focus({ preventScroll: true });
   }
 
   async function finish(s, p) {
@@ -283,7 +289,7 @@
     screen("play-on"); const t = token; chatFrom(s, p, "_" + o, T.outcome[o], s.ends[o].title); await epilogue(s, p, o); if (t === token) summary(s, p);
   }
   async function epilogue(s, p, o) {
-    const e = s.ends[o], t = token; grade(meters(s, p).honesty);
+    const e = s.ends[o], t = token; grade(meters(s, p).honesty); document.body.classList.add("bare");
     go(s.id + "_" + o, o === "clean" || o === "turn" ? "good" : o === "scar" ? "low" : "bad", { enter: 1 }).wide(true, 1.2).wide(); SND.fx(o === "clean" || o === "turn" ? "good" : "beat");
     await card(e.title, T.outcome[o]); if (t !== token) return;
     view.enter("me"); await talk(endLines(s, p), s);
@@ -338,14 +344,12 @@
     screen("film-on"); const [sid, o] = id.split("_"), s = ST[sid]; SND.rain(0);
     FILM.run({ ...reel(s, db.routes[id] || sample(s, o)), end: () => gallery(0), again: () => replay(id) });
   }
-  // Комикс: оқырман өз қарқынымен парақтайды, таңдау кадрында басқа жолға ауыса алады
-  const refill = (s, p, n, j) => { const a = [...p.slice(0, n), [p[n][0], j]]; let best, top = -1; walk(s, a, q => { const v = q.reduce((x, y, i) => x + (p[i] && i > n && actAt(s, y).k === actAt(s, p[i]).k ? 1 : 0), 0); if (v > top) { top = v; best = q; } }); return best; };
+  // Комикс: оқырман өз қарқынымен парақтайды, басқа жолды аяқталу батырмаларымен ашады
   function comic(s, p, y = 0) {
     screen("comic-on"); grade(60); SND.rain(0); SND.mood("mid"); go("plain", "mid"); const o = resolve(s, p);
-    const ends = h("div", { class: "ends" }, h("span", {}, U.comicEnd), ...OUT.map(x => h("button", { class: x + (x === o ? " on" : ""), onclick: () => { SND.fx("paper"); comic(s, x === o ? p : db.routes[s.id + "_" + x] || sample(s, x)); } }, T.outcome[x])));
-    FILM.read({ ...reel(s, p), y, head: [h("h1", {}, s.title), h("p", { class: "lead" }, s.hero), h("p", { class: "lead" }, U.comicHint), ends],
-      foot: [btn(U.play1, () => play(s, [])), btn(U.comic, shelf, "btn alt"), btn(U.home, menu, "btn alt")],
-      locked: (n, j) => !can(s, p.slice(0, n), s.nodes[p[n][0]].acts[j]), choose: (n, j, y) => { SND.init(); SND.fx("stamp"); comic(s, refill(s, p, n, j), y); } });
+    const ends = () => h("div", { class: "ends" }, h("span", {}, U.comicEnd), ...OUT.map(x => h("button", { class: x + (x === o ? " on" : ""), onclick: () => { SND.fx("paper"); comic(s, x === o ? p : db.routes[s.id + "_" + x] || sample(s, x)); } }, T.outcome[x])));
+    FILM.read({ ...reel(s, p), y, head: [h("h1", {}, s.title), h("p", { class: "lead" }, s.hero), h("p", { class: "lead" }, U.comicHint), ends()],
+      foot: [ends(), btn(U.play1, () => play(s, [])), btn(U.comic, shelf, "btn alt"), btn(U.home, menu, "btn alt")] });
   }
   function shelf() {
     screen("page-on"); grade(60); go("plain", "mid");
@@ -397,6 +401,14 @@
   if (!document.fullscreenEnabled) $("#b-full").hidden = true;
   $("#b-full").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
   addEventListener("pointerdown", () => SND.init(), { once: true });
+  // Телефондағы «артқа» батырмасы сайттан шығармайды: алдымен ашық терезені жабады, сосын мәзірге қайтарады
+  const hook = () => { try { history.pushState({ is: 1 }, ""); } catch { /* кейбір браузер файлдан ашқанда рұқсат бермейді */ } };
+  addEventListener("pointerdown", hook, { once: true });
+  addEventListener("popstate", () => {
+    if (over.firstChild) over.querySelector("button.btn").click(); else if (document.body.classList.contains("chat-on") && !docked()) chatSet(false);
+    else if (!document.body.classList.contains("menu-on")) menu(); else return addEventListener("pointerdown", hook, { once: true });
+    hook();
+  });
   let dial = "";
   addEventListener("keydown", e => {
     if (e.key === "Escape" && over.firstChild) return over.querySelector("button.btn").click();

@@ -68,7 +68,7 @@
           v.wide(true, 1.2); v.draw(0, 0, 0, 1);
         } else if (q.pick || q.why) {
           const back = `<img class="full" src="${G.bg(q.room + "_b")}" alt="">`, box = h("div", { class: "pk" }); clip.append(h("div", { class: "solo dark", html: back }), box);
-          if (q.pick) box.append(h("b", {}, `${q.n + 1}${U.step}. ${U.act}`), ...q.pick.map((a, j) => h(o.choose ? "button" : "p", { class: "op " + (j === q.on ? "on " + a.k : ""), css: `--i:${j}`, ...(o.locked?.(q.n, j) ? { disabled: "", title: U.needNo } : {}), onclick: o.choose && j !== q.on ? () => o.choose(q.n, j) : null }, a.t)));
+          if (q.pick) box.append(h("b", {}, `${q.n + 1}${U.step}. ${U.act}`), ...q.pick.map((a, j) => h("p", { class: "op " + (j === q.on ? "on " + a.k : ""), css: `--i:${j}` }, a.t)));
           else box.append(h("b", {}, U.whyEnd), ...o.p.map((_, i) => o.act(i)).map((a, j) => h("p", { class: "op step " + a.k, css: `--i:${j}` }, h("i", {}, String(j + 1)), a.t, j === o.dec ? h("u", {}, U.key) : null)), h("em", {}, T.why[o.o]));
         } else clip.append(h("div", { class: q.item ? "solo item" : "solo fxs fx-" + q.fx, html: q.item ? `<img class="full" src="${G.bg(q.room + "_b")}" alt=""><span class="thing">${q.item}</span>` : `<div class="shot">${CUT.inner(q.fx, s.id, q.node)}</div>` }));
         if (q.k) clip.append(h("div", { class: "tint " + q.k })); if (q.chips) pan.append(h("div", { class: "chs" }, ...q.chips.map(([k, t]) => h("span", { class: k }, t))));
@@ -89,7 +89,7 @@
   function read(o) {
     const { U, ui, h } = o, film = o.tall(); gone++; PW = film ? 860 : 1600;
     const root = h("div", { class: "comic", tabindex: "-1" }, h("header", {}, ...o.head)), pages = pagesOf(o, true), io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); e.target.make(); }), { root, rootMargin: "900px 0px" });
-    const pick = o.choose; if (pick) o.choose = (n, j) => pick(n, j, root.scrollTop); ui.append(root);
+    ui.append(root);
     pages.forEach((pg, pi) => {
       const n = pg.list.length, ph = (PLAN[n] || PLAN[9]).length * 430 + GAP, bs = film ? strip(pg.list) : boxes(n, pi % 2, ph), H = film ? bs[n - 1].y + bs[n - 1].h + GAP : ph;
       const sheet = h("section", { class: "sheet", "aria-label": `${pi + 1}${U.page}`, css: `aspect-ratio:${PW}/${H}` }), no = h("span", { class: "no" }, String(pi + 1)); root.append(sheet, no);
@@ -97,7 +97,7 @@
       io.observe(sheet);
     });
     const fit = () => root.style.setProperty("--z", root.querySelector(".sheet").clientWidth / PW); new ResizeObserver(fit).observe(root); fit();
-    root.append(h("footer", { class: "row" }, ...o.foot)); root.scrollTop = o.y || 0; root.focus({ preventScroll: true });
+    root.append(h("footer", { class: "row" }, ...o.foot)); root.focus({ preventScroll: true });
   }
 
   async function run(o) {

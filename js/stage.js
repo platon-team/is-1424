@@ -116,10 +116,16 @@
       a.el.innerHTML = `<i style="width:${W * .95}px;left:${-W * .475}px;height:${W * .2}px;top:${-W * .11}px"></i><img src="assets/actors/${img}.webp" alt="" style="width:${W}px;height:${H}px;left:${-W / 2}px;top:${-H}px;--f:${a.flip ? -1 : 1}">`;
     }
     size() { this.W = this.o.w || this.box.clientWidth || innerWidth; this.H = this.o.h || this.box.clientHeight || innerHeight; this.k = Math.max(this.W / 1600, this.H / 900) * 1.035; }
-    // Камера шегі: фонның шеті көрінбейді
-    clamp([x, y, z]) { const w = this.W / 2 / (this.k * z) + 14, h = this.H / 2 / (this.k * z) + 8; return [Math.max(w, Math.min(1600 - w, x)), Math.max(h, Math.min(900 - h, y)), z]; }
-    look(x, y, z, jump) { this.to = this.clamp([x, y, z]); const b = Math.max(0, Math.min(.92, (z - 1.12) * 2.4)); this.soft.style.opacity = b; if (this.pr) this.pr.style.opacity = Math.max(0, 1 - b * 1.4); if (jump) this.cam = [...this.to]; return this; }
-    wide(jump, z = 1) { for (const a of Object.values(this.act)) a.el?.classList.remove("dim"); return this.look(800, 450, z, jump); }
+    // Камера шегі: фонның шеті көрінбейді (pad – экранның төменгі жағын жауып тұрған карточканың биіктігі)
+    clamp([x, y, z]) { const w = this.W / 2 / (this.k * z) + 14, h = this.H / 2 / (this.k * z) + 8; return [Math.max(w, Math.min(1600 - w, x)), Math.max(h, Math.min(900 - h + (this.pad || 0) / (this.k * z), y)), z]; }
+    look(x, y, z, jump, sharp) { this.to = this.clamp([x, y, z]); const b = sharp ? 0 : Math.max(0, Math.min(.92, (z - 1.12) * 2.4)); this.soft.style.opacity = b; if (this.pr) this.pr.style.opacity = Math.max(0, 1 - b * 1.4); if (jump) this.cam = [...this.to]; return this; }
+    wide(jump, z = 1) {
+      const all = Object.values(this.act).filter(a => a.el), on = all.filter(a => !a.el.classList.contains("off")), A = on.length ? on : all.filter(a => a.who === "me"); for (const a of all) a.el.classList.remove("dim"); let x = 800;
+      // Тік экранға сахнаның бір бөлігі ғана сыяды: екі адам сыйса – екеуі, әйтпесе бас кейіпкер
+      if (!this.o.w && this.W < this.H * .8 && A.length) { const X = A.map(a => a.x), lo = Math.min(...X), hi = Math.max(...X), half = this.W / 2 / (this.k * z); x = hi - lo < half * 1.15 ? (lo + hi) / 2 : (this.act.me?.el ? this.act.me : A[0]).x; }
+      const me = A.find(a => a.x === x) || (!this.o.w && this.W < this.H * .8 && A.length ? A[0] : null), y = me && this.pad ? Math.max(450, me.y - me.h * .9 + .12 * this.H / (this.k * z)) : 450;
+      return this.look(x, y, z, jump);
+    }
     // Кейіпкердің басын экранның (ax, ay) нүктесіне әкелу; vis – бойының қанша бөлігі көрінеді
     face(who, ax, ay, vis, jump) {
       const a = this.act[who]; if (!a || a.inset) return this.wide(jump);
