@@ -264,7 +264,7 @@
       items.forEach(x => { x.on = null; x.mark = null; }); tip.remove();
     }
     v.box.classList.remove("looking"); document.activeElement?.blur(); const meShot = () => { v.refit = meShot; if (tall() && ask.isConnected) above(ask, .6); else v.face("me", .5, .25, .86); for (const a of Object.values(v.act)) a.el?.classList.remove("dim"); };
-    const acts = h("div", { class: "acts n" + c.acts.length }), ask = h("div", { class: "ask" }, h("h2", {}, c.lead ? U.actLead : U.act), acts); ui.append(fresh(ask, 750));
+    const acts = h("div", { class: "acts n" + c.acts.length }), ask = h("div", { class: "ask" }, h("h2", {}, c.lead ? U.actLead : U.act), acts); ui.append(fresh(ask, 1100));
     const pick = await new Promise(done => { c.acts.forEach((a, i) => acts.append(panel(s, n, a, i, () => done(i), can(s, p, a) ? "" : U.needT + " " + m.trust))); meShot(); }); if (t !== token) return;
     const a = c.acts[pick]; [...acts.children].forEach((b, i) => { b.disabled = true; b.classList.add(i === pick ? "pick" : "no"); });
     SND.fx("stamp"); if (a.k === "bad") { document.body.classList.add("shake"); SND.fx("beat"); }
