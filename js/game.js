@@ -364,14 +364,20 @@
     screen("menu-on"); grade(60); const v = go("menu", "mid"), c = db.cur, it = [], names = Object.fromEntries(T.stories.map(s => [STAGE.HERO[s.id], s]));
     if (c && ST[c.s]) it.push([U.resume, `${ST[c.s].title}, ${c.p.length + 1}${U.step}`, () => play(ST[c.s], c.p)]);
     it.push([U.stories, "", start], [U.comic, "", shelf], [U.endings, `${found()} / ${EIDS.length}`, () => gallery(0)], [U.evidence, `${LOOKS.filter(l => db.ev.includes(l.id)).length} / ${LOOKS.length}`, () => gallery(1)], [U.cases, "", () => gallery(2)], [U.credits, "", credits]);
-    const tag = h("button", { class: "suspect" }); let on = 0;
+    const tag = h("button", { class: "suspect" }); let on = 0, top = 0;
+    // Телефонда кейіпкерлер өздігінен ауыспайды: оқырман жебемен не саусақпен сырғытып ауыстырады
+    const hand = () => tall() || !document.documentElement.classList.contains("mouse"), turn = d => { SND.init(); SND.fx("paper"); spot((on + d + 6) % 6); };
+    const flip = h("div", { class: "flip" }, h("button", { "aria-label": "Алдыңғы кейіпкер", onclick: () => turn(-1) }, "‹"), h("button", { "aria-label": "Келесі кейіпкер", onclick: () => turn(1) }, "›"));
     const spot = i => { on = i; const k = Object.keys(names)[i], s = names[k]; for (const [n, a] of Object.entries(v.act)) a.el.classList.toggle("lit", n === k); if (tall()) v.face(k, .5, .44, .9); else { v.wide(); }
-      for (const a of Object.values(v.act)) a.el.classList.remove("dim"); tag.replaceChildren(h("span", { class: "lab" }, `№ ${i + 1}`), h("b", {}, s.title), h("span", {}, s.hero), h("em", {}, s.teaser)); tag.onclick = () => open(s); tag.classList.remove("in"); void tag.offsetWidth; tag.classList.add("in"); };
+      for (const a of Object.values(v.act)) a.el.classList.remove("dim"); tag.replaceChildren(h("span", { class: "lab" }, `№ ${i + 1}`), h("b", {}, s.title), h("span", {}, s.hero), h("em", {}, s.teaser)); tag.onclick = () => open(s); tag.classList.remove("in"); void tag.offsetWidth; tag.classList.add("in"); flip.hidden = !hand(); flip.style.bottom = (top = Math.max(top, ui.clientHeight - tag.offsetTop + 10)) + "px"; };
+    const place = () => { const i = on; top = 0; for (let k = 0; k < 6; k++) spot(k); spot(i); }; // жебелер ең биік карточканың үстінде, бір орында тұрады
     const open = s => { SND.init(); SND.fx("paper"); play(s, []); };
-    for (const [k, s] of Object.entries(names)) { const a = v.act[k]; if (a.el.querySelector("button")) continue; const b = h("button", { class: "hero-hit", tabindex: "-1", title: s.title, css: `left:${-a.h * .13}px;top:${-a.h}px;width:${a.h * .26}px;height:${a.h}px` }); b.onclick = () => open(s); b.onpointerenter = () => { if (document.body.classList.contains("menu-on")) { hold = 2; spot(Object.keys(names).indexOf(k)); } }; a.el.append(b); }
-    let hold = 0; v.refit = () => spot(on); spot(0); const t = token, iv = setInterval(() => { if (t !== token) return clearInterval(iv); if (hold-- > 0 || !lit) return; hold = 0; spot((on + 1) % 6); }, 3400);
+    for (const [k, s] of Object.entries(names)) { const a = v.act[k]; if (a.el.querySelector("button")) continue; const b = h("button", { class: "hero-hit", tabindex: "-1", title: s.title, css: `left:${-a.h * .13}px;top:${-a.h}px;width:${a.h * .26}px;height:${a.h}px` }); b.onclick = () => { const i = Object.keys(names).indexOf(k); if (hand() && i !== on) turn(i - on); else open(s); }; b.onpointerenter = e => { if (e.pointerType === "mouse" && !hand() && document.body.classList.contains("menu-on")) { hold = 2; spot(Object.keys(names).indexOf(k)); } }; a.el.append(b); }
+    let hold = 0; v.refit = place; const t = token, iv = setInterval(() => { if (t !== token) return clearInterval(iv); if (hand() || hold-- > 0 || !lit) return; hold = 0; spot((on + 1) % 6); }, 3400);
     ui.append(h("div", { class: "lampglow" }), h("div", { class: "menu" }, h("h1", {}, h("span", {}, U.title), h("b", {}, "1424")), h("p", { class: "sub" }, U.sub),
-      h("ul", {}, ...it.map(([a, b, fn], i) => { const x = btn(a, fn, ""); x.append(h("span", { class: "lab" }, b)); return h("li", { css: `--i:${i}` }, x); }))), tag);
+      h("ul", {}, ...it.map(([a, b, fn], i) => { const x = btn(a, fn, ""); x.append(h("span", { class: "lab" }, b)); return h("li", { css: `--i:${i}` }, x); }))), tag, flip); place();
+    let sx = null, sy = 0; document.ontouchstart = e => { sx = t === token && lit ? e.touches[0].clientX : null; sy = e.touches[0].clientY; };
+    document.ontouchend = e => { if (sx === null || t !== token) return; const p = e.changedTouches[0], dx = p.clientX - sx; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(p.clientY - sy) * 1.6) turn(dx < 0 ? 1 : -1); sx = null; };
     if (!lit) {
       document.body.classList.add("unlit");
       const on_ = () => { if (lit) return; lit = true; SND.init(); SND.fx("click"); setTimeout(() => SND.fx("stamp"), 260); document.body.classList.remove("unlit"); document.body.classList.add("ignite"); sp.classList.add("bye"); setTimeout(() => { sp.remove(); document.body.classList.remove("ignite"); }, 1300); removeEventListener("keydown", on_); };

@@ -431,3 +431,8 @@ img.bust.q{height:215%;top:6%}img.bust.l{left:33%;height:200%;top:12%}img.bust.r
  .ctl{left:calc(12px + env(safe-area-inset-left));right:auto;top:6px;bottom:auto;gap:6px;opacity:.8}.ctl .btn{padding:7px 11px;font-size:13.5px}
  .endcard{width:300px;right:calc(14px + env(safe-area-inset-right));padding:12px 18px 14px;max-height:calc(var(--vh)*100 - 20px);overflow:auto}.endcard h2{font-size:25px}.endcard p{font-size:15px}.endcard .track{margin:7px 0 5px}.endcard>span{font-size:15px;line-height:1.28}.endcard .row{margin-top:9px;gap:7px}.endcard .btn{padding:8px;font-size:15px}
 }
+/* Мәзірдегі кейіпкерді ауыстыратын жебелер (телефон) */
+.flip{position:absolute;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;z-index:3}.flip[hidden],.unlit .flip{display:none}
+.flip button{pointer-events:auto;width:52px;height:52px;display:grid;place-items:center;background:var(--paper);color:var(--rust);border:2px solid var(--ink);box-shadow:3px 4px 0 rgba(6,11,12,.6);font:700 38px/1 var(--lab);padding:0 0 7px}.flip button:active{background:var(--lamp);color:var(--ink);transform:translate(2px,2px)}
+html:not(.mouse) .suspect em{min-height:2.7em}
+@media(orientation:landscape){.flip{left:auto;right:calc(3vw + env(safe-area-inset-right));gap:12px}.flip button{width:46px;height:46px}}
