@@ -444,3 +444,18 @@ html:not(.mouse) .suspect em{min-height:2.7em}
 @media(max-width:820px) and (orientation:portrait){.langs{left:6px;top:env(safe-area-inset-top);font-size:15px}.langs button{min-width:48px;padding:12px 10px 9px}}
 .menu-on #b-home{display:none}
 @media(max-width:380px) and (orientation:portrait){.langs{left:2px;gap:0}.langs button{min-width:44px;padding-inline:8px}}
+
+/* Мәзірде дыбыс пен толық экран сол жақта, оң бұрышта QR-код */
+.menu-on #tools{right:auto;left:calc(clamp(20px,4.4vw,84px) + 182px + env(safe-area-inset-left));font-size:16px}
+.qr{position:absolute;right:calc(22px + env(safe-area-inset-right));top:20px;z-index:26;display:grid;gap:5px;width:clamp(112px,9.6vw,190px);padding:5px 5px 8px;background:#fff;color:var(--ink);box-shadow:0 8px 22px rgba(0,0,0,.55);font:15px/1.15 var(--lab);text-align:center}
+.qr i,.qr-full i{display:block}.qr svg,.qr-full svg{display:block;width:100%;height:auto}
+.qr:where(.mouse *):hover{outline:4px solid var(--lamp)}
+.zoom.qr-full{display:block;width:min(560px,100%);padding:22px 26px 24px;transform:none;text-align:center}
+.zoom.qr-full i{width:min(100%,calc(var(--vh)*56));margin:10px auto 12px}.zoom.qr-full h3{margin:0}.zoom.qr-full p{margin:0 0 8px}.zoom.qr-full .lab{font-size:21px;color:var(--ink);overflow-wrap:anywhere}.zoom.qr-full .off{font:16px var(--lab);color:#3f6a44}.zoom.qr-full .off:empty{display:none}.zoom.qr-full .btn{margin:8px 0 0}
+@media(max-height:520px){.menu-on #tools{left:calc(min(330px,44vw) + clamp(20px,4.4vw,84px) + 164px + env(safe-area-inset-left));font-size:13px}.qr{right:calc(3vw + env(safe-area-inset-right));top:44px;width:86px;padding:2px}.qr span{display:none}
+ .zoom.qr-full{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:center;width:min(640px,100%);padding:14px 18px;text-align:left}.zoom.qr-full i{grid-row:1/5;width:calc(var(--vh)*74);margin:0}.zoom.qr-full .lab{font-size:16px}}
+@media(max-height:520px) and (max-width:700px){.menu-on #tools{left:calc(44vw + 156px);gap:0;font-size:12.5px}.menu-on #tools button{padding-inline:5px;white-space:nowrap}.langs{left:calc(44vw + 34px);gap:0}.langs button{min-width:38px;padding-inline:4px}}
+@media(max-width:820px) and (orientation:portrait){.menu-on #tools{left:0;top:calc(env(safe-area-inset-top) + 42px);font-size:14px}.menu-on #tools button{padding:11px 10px}.qr{right:10px;top:calc(10px + env(safe-area-inset-top));width:84px;padding:2px}.qr span{display:none}.menu h1{top:calc(env(safe-area-inset-top) + 94px)}
+ .zoom.qr-full{padding:18px}}
+@media(max-width:560px) and (max-height:720px) and (orientation:portrait){.menu h1{top:calc(env(safe-area-inset-top) + 88px);font-size:30px}}
+@media(max-width:820px){.zoom.qr-full .btn{width:100%}}

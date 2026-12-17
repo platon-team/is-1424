@@ -62,7 +62,7 @@
           const a0 = v.act[q.face], c0 = q.near ? .42 : .56; q.side = q.say && a0?.el && b.w / b.h > 1.45 ? (a0.x < 800 ? "r" : "l") : ""; q.f = q.side ? [q.side === "r" ? .25 : .75, .42, c0] : [.5, q.say ? .7 : .4, c0];
           q.go = () => {
             for (const k in v.act) v.enter(k);
-            if (q.wide) { v.look(pi % 2 ? 1130 : 470, 400, 1.38, true); v.wide(false, 1.02); v.look(800, up(v), 1.02); } else { const a = v.act[q.face]; if (a?.inset) { clip.replaceChildren(); clip.append(h("div", { class: "solo", html: `<img class="full" src="${G.bg(a.inset[1] + "_b")}" alt=""><img class="bust call" src="assets/actors/${a.inset[0]}.webp" alt="">` })); o.live.delete(v); } else { const [x, y, c] = q.f; v.face(q.face, x + (q.near ? -.05 : .08), y, c * 1.14, true); v.face(q.face, x, y, c); } }
+            if (q.wide) { v.look(pi % 2 ? 1130 : 470, 400, 1.38, true); v.wide(false, 1.02); v.look(800, up(v), 1.02); } else { const a = v.act[q.face]; if (a?.inset) { clip.replaceChildren(); clip.append(h("div", { class: "solo", html: `<img class="full" src="${G.bg(a.inset[1] + "_b")}" alt=""><img class="bust call" src="${STAGE.face(a.inset[0])}" alt="">` })); o.live.delete(v); } else { const [x, y, c] = q.f; v.face(q.face, x + (q.near ? -.05 : .08), y, c * 1.14, true); v.face(q.face, x, y, c); } }
             o.live.add(v);
           }; q.still = () => { if (q.wide) v.look(800, up(v), 1.02, true); else v.face(q.face, ...q.f, true); v.draw(0, 0, 0, 1); };
           v.wide(true, 1.2); v.draw(0, 0, 0, 1);

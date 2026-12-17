@@ -107,7 +107,7 @@
   chat.setAttribute("aria-label", U.chatHint);
   chat.append(h("header", {}, h("b", {}, U.chatHint), h("button", { class: "x", "aria-label": U.close, title: U.close, onclick: () => chatSet(false) }, "×")), feed);
   function chatSet(on) { chatOn = on; document.body.classList.toggle("chat-on", on && document.body.classList.contains("play-on")); $("#b-chat").setAttribute("aria-expanded", String(on)); if (on) feed.scrollTop = feed.scrollHeight; if (docked()) requestAnimationFrame(fit); }
-  const faceOf = (s, n, role) => { const w = STAGE.S[s.id + n]?.who.find(x => x[0] === role); return h("span", { class: "av" }, w ? h("img", { src: `assets/actors/${role === "me" ? STAGE.HERO[s.id] : w[1]}.webp`, alt: "" }) : "☎"); };
+  const faceOf = (s, n, role) => { const w = STAGE.S[s.id + n]?.who.find(x => x[0] === role); return h("span", { class: "av" }, w ? h("img", { src: STAGE.face(role === "me" ? STAGE.HERO[s.id] : w[1]), alt: "" }) : "☎"); };
   // Жазба түрлері: бөлім, сөз, ой, айғақ, шешім, нәтиже
   function note(k, d = {}) {
     if (!log) return; const { s, n } = log, me = d.who && roleOf(d.who, s) === "me"; let e;
@@ -141,7 +141,7 @@
   // Тік экранда карточка сахнаның астын жабады: камера бетті карточканың үстіндегі бос жерге әкеледі
   const cover = el => { if (!view || !tall()) return 0; const r = view.box.getBoundingClientRect(), top = el.offsetTop; view.pad = Math.max(0, r.bottom - top - 12); return Math.max(90, top - r.top); };
   const above = (el, vis) => { const A = cover(el), H = view.H; view.face("me", .5, Math.min(.36, A * .5 / H), Math.max(vis, .24 * H / A)); };
-  const inset = ([img, room]) => h("div", { class: "phonecall", html: `<div><img class="full" src="${STAGE.bg(room + "_b")}" alt=""><img class="bust" src="assets/actors/${img}.webp" alt=""></div>` });
+  const inset = ([img, room]) => h("div", { class: "phonecall", html: `<div><img class="full" src="${STAGE.bg(room + "_b")}" alt=""><img class="bust" src="${STAGE.face(img)}" alt=""></div>` });
   async function talk(lines, s) {
     const t = token;
     for (const l of lines) {
@@ -304,7 +304,7 @@
     if (k === "honesty") return m.honesty < 60 ? U.dH0 : t ? U.dH2 : U.dH1;
     if (k === "trust") return wonBy(s, p).length ? U.dT1 : p.some((q, i) => { const a = s.nodes[q[0]].acts.find(a => a.need); return a && !can(s, p.slice(0, i), a); }) ? U.dT0 : U.dT2;
     return (T.verdict[o] ? U.verdict_ + ": " + T.verdict[o][2] + ". " : "") + future(s, p); };
-  const faceLed = s => h("span", { class: "av big" }, h("img", { src: `assets/actors/${STAGE.S[s.id + "2m"].who[1][1]}.webp`, alt: "" }));
+  const faceLed = s => h("span", { class: "av big" }, h("img", { src: STAGE.face(STAGE.S[s.id + "2m"].who[1][1]), alt: "" }));
   function summary(s, p) {
     const dec = decisive(s, p);
     screen("page-on"); grade(60); go("plain", "mid"); const o = resolve(s, p), e = s.ends[o], m = finals(s, p, o), lv = p.map((_, i) => (100 - meters(s, p.slice(0, i + 1)).honesty) * 1.9), top = Math.min(...lv), R = Math.round(Math.max(...lv) - top), ys = [];
@@ -362,6 +362,13 @@
   let lit = false;                       // алғашқы ашылуда бөлме қараңғы: шам бірінші басқанда жанады
   try { lit = !!sessionStorage.lit; sessionStorage.removeItem("lit"); } catch { /* сақтау рұқсатсыз */ }
   const langs = () => h("div", { class: "langs", role: "group" }, ...LANG.all.map(([l, t, full]) => h("button", { lang: l, title: full, "aria-label": full, "aria-pressed": String(l === LANG.now), onclick: () => { if (l === LANG.now) return; if (lit) try { sessionStorage.lit = 1; } catch { /* сақтау рұқсатсыз */ } LANG.set(l); } }, t)));
+  // QR-код: бұрышта кішкентай, басқанда үлкейеді. Астындағы жол сайттың интернетсіз ашылуға дайын екенін айтады
+  const qrCode = () => h("button", { class: "qr", "aria-label": LANG.tr("Ойынды телефоннан аш"), onclick: () => { SND.init(); SND.fx("paper"); qrBig(); } }, h("i", { html: QR.svg }), h("span", {}, LANG.tr("Телефоннан ойна")));
+  function qrBig() {
+    const back = document.activeElement, close = () => { over.replaceChildren(); back?.focus({ preventScroll: true }); }, b = btn(U.close, close);
+    over.replaceChildren(h("div", { class: "zoom qr-full", role: "dialog", "aria-modal": "true", "aria-label": LANG.tr("Ойынды телефоннан аш") }, h("h3", {}, LANG.tr("Ойынды телефоннан аш")), h("i", { html: QR.svg }), h("p", { class: "lab" }, QR.url.replace(/^https:\/\/|\/$/g, "")), h("p", { class: "off" }, window.OFFLINE?.text?.() || ""), b));
+    over.onclick = e => { if (e.target === over) close(); }; b.focus({ preventScroll: true });
+  }
   function menu() {
     screen("menu-on"); grade(60); const v = go("menu", "mid"), c = db.cur, it = [], names = Object.fromEntries(T.stories.map(s => [STAGE.HERO[s.id], s]));
     if (c && ST[c.s]) it.push([U.resume, `${ST[c.s].title}, ${LANG.step(c.p.length + 1)}`, () => play(ST[c.s], c.p)]);
@@ -377,7 +384,7 @@
     for (const [k, s] of Object.entries(names)) { const a = v.act[k]; if (a.el.querySelector("button")) continue; const b = h("button", { class: "hero-hit", tabindex: "-1", title: s.title, css: `left:${-a.h * .13}px;top:${-a.h}px;width:${a.h * .26}px;height:${a.h}px` }); b.onclick = () => { const i = Object.keys(names).indexOf(k); if (hand() && i !== on) turn(i - on); else open(s); }; b.onpointerenter = e => { if (e.pointerType === "mouse" && !hand() && document.body.classList.contains("menu-on")) { hold = 2; spot(Object.keys(names).indexOf(k)); } }; a.el.append(b); }
     let hold = 0; v.refit = place; const t = token, iv = setInterval(() => { if (t !== token) return clearInterval(iv); if (hand() || hold-- > 0 || !lit) return; hold = 0; spot((on + 1) % 6); }, 3400);
     ui.append(h("div", { class: "lampglow" }), h("div", { class: "menu" }, h("h1", {}, h("span", {}, U.title), h("b", {}, "1424")), h("p", { class: "sub" }, U.sub),
-      h("ul", {}, ...it.map(([a, b, fn], i) => { const x = btn(a, fn, ""); x.append(h("span", { class: "lab" }, b)); return h("li", { css: `--i:${i}` }, x); }))), tag, flip, langs()); place();
+      h("ul", {}, ...it.map(([a, b, fn], i) => { const x = btn(a, fn, ""); x.append(h("span", { class: "lab" }, b)); return h("li", { css: `--i:${i}` }, x); }))), tag, flip, langs(), qrCode()); place();
     let sx = null, sy = 0; document.ontouchstart = e => { sx = t === token && lit ? e.touches[0].clientX : null; sy = e.touches[0].clientY; };
     document.ontouchend = e => { if (sx === null || t !== token) return; const p = e.changedTouches[0], dx = p.clientX - sx; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(p.clientY - sy) * 1.6) turn(dx < 0 ? 1 : -1); sx = null; };
     if (!lit) {

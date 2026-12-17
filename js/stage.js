@@ -89,7 +89,7 @@
   }
   S.grant2m.who[1].splice(2, 3, 1200, 880, 1);
   for (const k in S) for (const w of S[k].who) w[0] = LANG.tr(w[0]); // аты таңдалған тілде
-  const bg = n => `assets/bg/${n}.jpg`, pic = o => o.startsWith("bg:") ? null : `assets/prop/${o}.webp`;
+  const file = p => window.FILES ? FILES(p) : p, bg = n => file(`assets/bg/${n}.jpg`), face = n => file(`assets/actors/${n}.webp`), pic = o => o.startsWith("bg:") ? null : file(`assets/prop/${o}.webp`);
   const el = (c, css, html = "") => { const e = document.createElement("div"); e.className = c; if (css) e.style.cssText = css; e.innerHTML = html; return e; };
   const layer = (w, d, cls = "") => { const e = el("ly " + cls); e.d = d; w.append(e); return e; };
 
@@ -114,7 +114,7 @@
     pose(who, img) {
       const a = this.act[who]; if (!a || a.inset || a.img === img) return; a.img = img;
       const [w, h, u] = SZ[img], H = a.h = a.full * u, W = H * w / h;
-      a.el.innerHTML = `<i style="width:${W * .95}px;left:${-W * .475}px;height:${W * .2}px;top:${-W * .11}px"></i><img src="assets/actors/${img}.webp" alt="" style="width:${W}px;height:${H}px;left:${-W / 2}px;top:${-H}px;--f:${a.flip ? -1 : 1}">`;
+      a.el.innerHTML = `<i style="width:${W * .95}px;left:${-W * .475}px;height:${W * .2}px;top:${-W * .11}px"></i><img src="${face(img)}" alt="" style="width:${W}px;height:${H}px;left:${-W / 2}px;top:${-H}px;--f:${a.flip ? -1 : 1}">`;
     }
     size() { this.W = this.o.w || this.box.clientWidth || innerWidth; this.H = this.o.h || this.box.clientHeight || innerHeight; this.k = Math.max(this.W / 1600, this.H / 900) * 1.035; }
     // Камера шегі: фонның шеті көрінбейді (pad – экранның төменгі жағын жауып тұрған карточканың биіктігі)
@@ -154,7 +154,7 @@
   // Әңгіме суретінде сахнада жоқ, бірақ сөз соған арналған адам
   const TALK = { road5a: "nurlan", road5b: "nurlan", road5c: "nurlan", check5a: "teacher", paper5a: "clerk" };
   const WOMEN = ["check", "promise"], poseOf = p => SZ[p] ? p : p.split("_")[0];
-  const bust = (img, f, cls = "") => `<img class="bust ${cls}" src="assets/actors/${img}.webp" alt="" style="filter:${f || "none"}">`;
+  const bust = (img, f, cls = "") => `<img class="bust ${cls}" src="${face(img)}" alt="" style="filter:${f || "none"}">`;
   /* Әрекеттің суреті. quiet – кейіпкердің өзі, talk – екеуінің әңгімесі; қалғаны – қолдың ірі планы */
   const art = (fx, sid, n) => {
     const room = S[sid + n] || S.plain, c = BG[room.bg].c, back = `<img class="full ${room.flip ? "fl" : ""}" src="${bg(room.bg + "_b")}" alt="">`, H = HERO[sid];
@@ -170,6 +170,6 @@
   };
   function thumb(box, id, shot) { const v = new View(box, id, { w: 400, h: 225 }); v.el.classList.add("still"); if (shot) v.face("me", .5, .42, .62, 1); else v.wide(1); v.draw(0, 0, 0, 1); new ResizeObserver(() => box.style.setProperty('--ts', box.clientWidth / 400)).observe(box); return v; }
   const preload = () => Promise.race([new Promise(r => setTimeout(r, 2500)), Promise.all(["board", "archive"].map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = bg(n); })))]);
-  const warm = (id, fx = []) => { const s = S[id]; if (!s) return; [bg(s.bg), bg(s.bg + "_b"), ...s.who.map(w => `assets/actors/${w[1]}.webp`), ...fx.filter(a => FX[a]).map(a => bg("x_" + FX[a]))].forEach(u => { new Image().src = u; }); };
-  window.STAGE = { S, BG, SZ, T, View, art, icon, thumb, preload, warm, HERO, FX, bg, pic };
+  const warm = (id, fx = []) => { const s = S[id]; if (!s) return; [bg(s.bg), bg(s.bg + "_b"), ...s.who.map(w => face(w[1])), ...fx.filter(a => FX[a]).map(a => bg("x_" + FX[a]))].forEach(u => { new Image().src = u; }); };
+  window.STAGE = { S, BG, SZ, T, View, art, icon, thumb, preload, warm, HERO, FX, bg, pic, face };
 })();
