@@ -68,7 +68,7 @@
           v.wide(true, 1.2); v.draw(0, 0, 0, 1);
         } else if (q.pick || q.why) {
           const back = `<img class="full" src="${G.bg(q.room + "_b")}" alt="">`, box = h("div", { class: "pk" }); clip.append(h("div", { class: "solo dark", html: back }), box);
-          if (q.pick) box.append(h("b", {}, `${q.n + 1}${U.step}. ${U.act}`), ...q.pick.map((a, j) => h("p", { class: "op " + (j === q.on ? "on " + a.k : ""), css: `--i:${j}` }, a.t)));
+          if (q.pick) box.append(h("b", {}, `${LANG.step(q.n + 1)}. ${U.act}`), ...q.pick.map((a, j) => h("p", { class: "op " + (j === q.on ? "on " + a.k : ""), css: `--i:${j}` }, a.t)));
           else box.append(h("b", {}, U.whyEnd), ...o.p.map((_, i) => o.act(i)).map((a, j) => h("p", { class: "op step " + a.k, css: `--i:${j}` }, h("i", {}, String(j + 1)), a.t, j === o.dec ? h("u", {}, U.key) : null)), h("em", {}, T.why[o.o]));
         } else clip.append(h("div", { class: q.item ? "solo item" : "solo fxs fx-" + q.fx, html: q.item ? `<img class="full" src="${G.bg(q.room + "_b")}" alt=""><span class="thing">${q.item}</span>` : `<div class="shot">${CUT.inner(q.fx, s.id, q.node)}</div>` }));
         if (q.k) clip.append(h("div", { class: "tint " + q.k })); if (q.chips) pan.append(h("div", { class: "chs" }, ...q.chips.map(([k, t]) => h("span", { class: k }, t))));
@@ -92,7 +92,7 @@
     ui.append(root);
     pages.forEach((pg, pi) => {
       const n = pg.list.length, ph = (PLAN[n] || PLAN[9]).length * 430 + GAP, bs = film ? strip(pg.list) : boxes(n, pi % 2, ph), H = film ? bs[n - 1].y + bs[n - 1].h + GAP : ph;
-      const sheet = h("section", { class: "sheet", "aria-label": `${pi + 1}${U.page}`, css: `aspect-ratio:${PW}/${H}` }), no = h("span", { class: "no" }, String(pi + 1)); root.append(sheet, no);
+      const sheet = h("section", { class: "sheet", "aria-label": `${LANG.page(pi + 1)}`, css: `aspect-ratio:${PW}/${H}` }), no = h("span", { class: "no" }, String(pi + 1)); root.append(sheet, no);
       sheet.make = () => { pg.el = h("div", { class: "pg on", css: `left:0;top:0;width:${PW}px;height:${H}px` }); sheet.append(pg.el); fill(o, pg, pi, bs, 0, 0, film); for (const q of pg.list) { q.go?.(); if (q.v) { q.still(); o.live.delete(q.v); } q.el.classList.add("on", "set", "txt"); } };
       io.observe(sheet);
     });

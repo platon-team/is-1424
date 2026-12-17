@@ -88,6 +88,7 @@
       look: look.split(" ").map(w => { const [o, at] = w.split("="), q = t.p[at], im = o.split(":").pop(); if (q.length === 5) return [...q]; return [im, flip ? 1600 - q[0] : q[0], q[1], q[2], q[3] * (flip ? -1 : 1)]; }) };
   }
   S.grant2m.who[1].splice(2, 3, 1200, 880, 1);
+  for (const k in S) for (const w of S[k].who) w[0] = LANG.tr(w[0]); // аты таңдалған тілде
   const bg = n => `assets/bg/${n}.jpg`, pic = o => o.startsWith("bg:") ? null : `assets/prop/${o}.webp`;
   const el = (c, css, html = "") => { const e = document.createElement("div"); e.className = c; if (css) e.style.cssText = css; e.innerHTML = html; return e; };
   const layer = (w, d, cls = "") => { const e = el("ly " + cls); e.d = d; w.append(e); return e; };

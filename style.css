@@ -436,3 +436,11 @@ img.bust.q{height:215%;top:6%}img.bust.l{left:33%;height:200%;top:12%}img.bust.r
 .flip button{pointer-events:auto;width:52px;height:52px;display:grid;place-items:center;background:var(--paper);color:var(--rust);border:2px solid var(--ink);box-shadow:3px 4px 0 rgba(6,11,12,.6);font:700 38px/1 var(--lab);padding:0 0 7px}.flip button:active{background:var(--lamp);color:var(--ink);transform:translate(2px,2px)}
 html:not(.mouse) .suspect em{min-height:2.7em}
 @media(orientation:landscape){.flip{left:auto;right:calc(3vw + env(safe-area-inset-right));gap:12px}.flip button{width:46px;height:46px}}
+/* Тіл таңдау: мәзірдің сол жақ жоғарғы бұрышы, алғашқы қараңғы экранда да көрінеді */
+.langs{position:absolute;left:calc(clamp(20px,4.4vw,84px) + env(safe-area-inset-left));top:14px;z-index:26;display:flex;gap:4px;font:16px var(--lab)}
+.langs button{min-width:52px;padding:10px 12px;color:var(--text);text-shadow:0 1px 4px #000;border-bottom:3px solid transparent}.langs button:where(.mouse *):hover{color:var(--lamp)}
+.langs button[aria-pressed=true]{color:var(--lamp);border-color:var(--lamp)}
+@media(max-height:520px){.langs{left:calc(min(330px,44vw) + clamp(20px,4.4vw,84px) + 14px + env(safe-area-inset-left));top:2px;font-size:14px}.langs button{min-width:46px;padding:9px 10px 7px}}
+@media(max-width:820px) and (orientation:portrait){.langs{left:6px;top:env(safe-area-inset-top);font-size:15px}.langs button{min-width:48px;padding:12px 10px 9px}}
+.menu-on #b-home{display:none}
+@media(max-width:380px) and (orientation:portrait){.langs{left:2px;gap:0}.langs button{min-width:44px;padding-inline:8px}}

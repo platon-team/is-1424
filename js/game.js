@@ -114,14 +114,14 @@
     if (k === "say") e = d.who ? h("div", { class: "msg" + (me ? " me" : "") + (d.th ? " th" : "") }, me ? null : faceOf(s, n, d.who), h("div", {}, me ? null : h("b", {}, d.who), h("p", {}, d.t))) : h("p", { class: "sys" }, d.t);
     if (k === "part") e = h("div", { class: "part" }, h("b", {}, d.a), h("span", {}, d.b));
     if (k === "ev") e = h("button", { class: "msg evd", onclick: () => zoom(d.it, e, d.pic) }, h("span", { class: "pic", html: d.pic }), h("span", {}, h("small", {}, U.found), h("b", {}, d.it.name)));
-    if (k === "act") e = h("div", { class: "msg me did " + d.a.k }, h("div", {}, h("b", {}, `${d.i + 1}${U.step}. ${U["k" + d.a.k]}`), h("p", {}, d.a.t)));
+    if (k === "act") e = h("div", { class: "msg me did " + d.a.k }, h("div", {}, h("b", {}, `${LANG.step(d.i + 1)}. ${U["k" + d.a.k]}`), h("p", {}, d.a.t)));
     if (k === "res") e = h("p", { class: "sys res " + d.a.k }, d.a.r);
     const low = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 90; feed.append(e); if (low) feed.scrollTop = feed.scrollHeight;
   }
   const saidBy = (s, a) => ({ who: s.hero.split(",")[0], t: a.say, th: a.th });
   // Жүріп өткен көріністердің бәрі жолдан қайта жазылады, сондықтан жалғастырғанда да тарих толық
   function chatFrom(s, p, n, a, b) {
-    feed.replaceChildren(); p.forEach(([m, j], i) => { const c = s.nodes[m], x = c.acts[j]; log = { s, n: m }; note("part", { a: `${i + 1}${U.step}`, b: `${c.year}. ${c.place}` });
+    feed.replaceChildren(); p.forEach(([m, j], i) => { const c = s.nodes[m], x = c.acts[j]; log = { s, n: m }; note("part", { a: `${LANG.step(i + 1)}`, b: `${c.year}. ${c.place}` });
       c.lines.filter(l => meets(l.when, s, p.slice(0, i))).forEach(l => note("say", l)); c.look.forEach((it, q) => note("ev", { it, pic: STAGE.icon(it.o, s.id, m, q) })); note("say", saidBy(s, x)); note("act", { a: x, i }); note("say", { who: x.rw, t: x.re }); note("res", { a: x }); });
     log = { s, n }; note("part", { a, b }); feed.scrollTop = feed.scrollHeight;
   }
@@ -170,7 +170,7 @@
         advance = () => { if (t !== token) return; if (over_) { advance = null; done(); } else finish(); };
         box.onclick = () => advance && advance();
       });
-      const a = view.act[role]; if (a?.who === "Нұрлан" && lines.slice(lines.indexOf(l) + 1).some(x => x.who === "Тергеуші")) view.leave(role);
+      const a = view.act[role]; if (a?.who === LANG.tr("Нұрлан") && lines.slice(lines.indexOf(l) + 1).some(x => x.who === LANG.tr("Тергеуші"))) view.leave(role);
     }
     ui.querySelector(".talk")?.remove(); ui.querySelector(".phonecall")?.remove(); relay = null; for (const a of Object.values(view.act)) a.el?.classList.remove("speak");
   }
@@ -181,9 +181,9 @@
   function legend() { const back = document.activeElement, close = () => { over.replaceChildren(); back?.focus({ preventScroll: true }); }, b = btn(U.close, close); over.replaceChildren(h("div", { class: "zoom law-full", role: "dialog", "aria-modal": "true", "aria-label": U.meters }, h("h3", {}, U.meters), ...rules(), b)); over.onclick = e => { if (e.target === over) close(); }; b.focus({ preventScroll: true }); }
   const COL = { honesty: "var(--lamp)", trust: "#8fc0ab", wealth: "#8fb4cc" };
   // Шешімдердің ізі: адал шешім жолды көтереді, қатесі төмен түсіреді
-  const track = (s, p) => h("div", { class: "track", role: "img", "aria-label": `${p.length}${U.step}` }, ...Array.from({ length: nextNode(s, p) === "end" ? p.length : longest(s, p) }, (_, i) => h("i", { class: p[i] ? actAt(s, p[i]).k : i === p.length ? "now" : "" })));
+  const track = (s, p) => h("div", { class: "track", role: "img", "aria-label": `${LANG.step(p.length)}` }, ...Array.from({ length: nextNode(s, p) === "end" ? p.length : longest(s, p) }, (_, i) => h("i", { class: p[i] ? actAt(s, p[i]).k : i === p.length ? "now" : "" })));
   const hud = (s, c, p, m) => h("div", { class: "hud" }, h("div", { class: "yr" }, s.title, h("small", {}, c.year + ". " + c.place)),
-    h("div", { class: "stp" }, `${p.length + 1}${U.step}`, track(s, p)),
+    h("div", { class: "stp" }, `${LANG.step(p.length + 1)}`, track(s, p)),
     ...METERS.map(k => h("div", { class: "meter", id: "m-" + k, css: `--v:${m[k]};--c:${COL[k]}`, title: U[MH[k]], role: "button", tabindex: "0", onclick: legend, onkeydown: e => { if (e.key === "Enter") legend(); } }, h("div", {}, U[k], h("span", {}, String(m[k]))), h("i", {}, k === "wealth" ? null : h("u", { css: `left:${T.need}%` })))));
   function apply(m, e) {
     METERS.forEach((k, i) => {
@@ -247,7 +247,7 @@
 
   async function play(s, p) {
     screen("play-on"); const n = nextNode(s, p), step = p.length, c = s.nodes[n], t = token, id = s.id + n, m = meters(s, p);
-    db.cur = { s: s.id, p }; save(); chatFrom(s, p, n, `${step + 1}${U.step}`, `${c.year}. ${c.place}`); grade(m.honesty); STAGE.warm(id, fxOf(s, n)); c.acts.forEach((_, i) => STAGE.warm(s.id + nextNode(s, [...p, [n, i]]), []));
+    db.cur = { s: s.id, p }; save(); chatFrom(s, p, n, `${LANG.step(step + 1)}`, `${c.year}. ${c.place}`); grade(m.honesty); STAGE.warm(id, fxOf(s, n)); c.acts.forEach((_, i) => STAGE.warm(s.id + nextNode(s, [...p, [n, i]]), []));
     const v = go(id, moodOf(m), { enter: 1 }); if (tall()) { const o = Object.values(v.act).find(a => a.el && a.who !== "me") || v.act.me; v.look(o.x, o.y - (o.h || 600) * .62, 1.2, true); v.wide(); } else { v.wide(true, 1.22); v.wide(); } SND.fx("paper"); await card(step ? c.year : s.title, step ? c.place : s.hero);
     if (c.open) await cut(c.open); if (t !== token) return;
     v.enter("me"); SND.fx("step"); const tray = h("div", { class: "tray" }); ui.append(hud(s, c, p, m), tray);
@@ -313,14 +313,14 @@
       const c = s.nodes[q[0]], a = actAt(s, q), y = Math.round(lv[i] - top); ys.push(y);
       const shut = reach(s, p.slice(0, i)).filter(x => !reach(s, p.slice(0, i + 1)).includes(x)), last = i === p.length - 1;
       return h("article", { class: `polar ${a.k}`, css: `--y:${y}px;--i:${i};--r:${[-1.6, 1.2, -.8, 1.5, -1.1, 1.3][i % 6]}deg` },
-        h("div", { class: `ph-shot shot fx-${a.fx}`, html: CUT.inner(a.fx, s.id, q[0]) }), h("div", { class: "pt" }, h("span", { class: "lab" }, `${i + 1}${U.step}. ${c.place}`), h("h3", {}, a.t),
+        h("div", { class: `ph-shot shot fx-${a.fx}`, html: CUT.inner(a.fx, s.id, q[0]) }), h("div", { class: "pt" }, h("span", { class: "lab" }, `${LANG.step(i + 1)}. ${c.place}`), h("h3", {}, a.t),
           h("p", { class: "so" }, h("b", {}, U.so + ": "), a.so),
           shut.length && !last ? h("p", { class: "shutline" }, `${U.closedNow}: ${shut.map(x => T.outcome[x]).join(", ")}`) : null, i === dec ? h("b", { class: "keymark" }, U.key) : null,
           h("button", { class: "link", onclick: back(i) }, U.back)));
     });
     const line = ys.map((y, i) => `${(i + .5) * 100 / p.length},${y + 8}`).join(" ");
     const others = OUT.filter(x => x !== o).map(x => { const d = detour(s, p, x), seen = db.routes[s.id + "_" + x]; return h("article", { class: "end alt " + x + (seen ? "" : " lock") }, thumb(h("div", { class: "thumb" }), s.id + "_" + x),
-      h("div", {}, h("span", { class: "badge " + x }, T.outcome[x]), h("h3", {}, seen ? s.ends[x].title : U.locked), d ? h("p", {}, `${d.i + 1}${U.step}. ${U.whatifPick}: `, h("b", {}, d.a.t)) : null, d ? btn(U.retry, back(d.i)) : null)); });
+      h("div", {}, h("span", { class: "badge " + x }, T.outcome[x]), h("h3", {}, seen ? s.ends[x].title : U.locked), d ? h("p", {}, `${LANG.step(d.i + 1)}. ${U.whatifPick}: `, h("b", {}, d.a.t)) : null, d ? btn(U.retry, back(d.i)) : null)); });
     ui.append(h("div", { class: "page sum " + o },
       h("section", { class: "verdict" }, h("div", { class: "vp" }, thumb(h("div", { class: "thumb" }), s.id + "_" + o), h("b", { class: "seal " + o }, T.outcome[o])),
         h("div", { class: "vt" }, h("span", { class: "lab" }, `${U.result}. ${s.title}`), h("h1", {}, e.title), h("p", { class: "why" }, T.why[o]), h("p", { class: "lead" }, e.lines.find(l => meets(l.when, s, p)).t),)),
@@ -360,14 +360,16 @@
   /* ---------- мәзір, мұрағат ---------- */
   const found = () => EIDS.filter(id => db.routes[id]).length;
   let lit = false;                       // алғашқы ашылуда бөлме қараңғы: шам бірінші басқанда жанады
+  try { lit = !!sessionStorage.lit; sessionStorage.removeItem("lit"); } catch { /* сақтау рұқсатсыз */ }
+  const langs = () => h("div", { class: "langs", role: "group" }, ...LANG.all.map(([l, t, full]) => h("button", { lang: l, title: full, "aria-label": full, "aria-pressed": String(l === LANG.now), onclick: () => { if (l === LANG.now) return; if (lit) try { sessionStorage.lit = 1; } catch { /* сақтау рұқсатсыз */ } LANG.set(l); } }, t)));
   function menu() {
     screen("menu-on"); grade(60); const v = go("menu", "mid"), c = db.cur, it = [], names = Object.fromEntries(T.stories.map(s => [STAGE.HERO[s.id], s]));
-    if (c && ST[c.s]) it.push([U.resume, `${ST[c.s].title}, ${c.p.length + 1}${U.step}`, () => play(ST[c.s], c.p)]);
+    if (c && ST[c.s]) it.push([U.resume, `${ST[c.s].title}, ${LANG.step(c.p.length + 1)}`, () => play(ST[c.s], c.p)]);
     it.push([U.stories, "", start], [U.comic, "", shelf], [U.endings, `${found()} / ${EIDS.length}`, () => gallery(0)], [U.evidence, `${LOOKS.filter(l => db.ev.includes(l.id)).length} / ${LOOKS.length}`, () => gallery(1)], [U.cases, "", () => gallery(2)], [U.credits, "", credits]);
     const tag = h("button", { class: "suspect" }); let on = 0, top = 0;
     // Телефонда кейіпкерлер өздігінен ауыспайды: оқырман жебемен не саусақпен сырғытып ауыстырады
     const hand = () => tall() || !document.documentElement.classList.contains("mouse"), turn = d => { SND.init(); SND.fx("paper"); spot((on + d + 6) % 6); };
-    const flip = h("div", { class: "flip" }, h("button", { "aria-label": "Алдыңғы кейіпкер", onclick: () => turn(-1) }, "‹"), h("button", { "aria-label": "Келесі кейіпкер", onclick: () => turn(1) }, "›"));
+    const flip = h("div", { class: "flip" }, h("button", { "aria-label": LANG.tr("Алдыңғы кейіпкер"), onclick: () => turn(-1) }, "‹"), h("button", { "aria-label": LANG.tr("Келесі кейіпкер"), onclick: () => turn(1) }, "›"));
     const spot = i => { on = i; const k = Object.keys(names)[i], s = names[k]; for (const [n, a] of Object.entries(v.act)) a.el.classList.toggle("lit", n === k); if (tall()) v.face(k, .5, .44, .9); else { v.wide(); }
       for (const a of Object.values(v.act)) a.el.classList.remove("dim"); tag.replaceChildren(h("span", { class: "lab" }, `№ ${i + 1}`), h("b", {}, s.title), h("span", {}, s.hero), h("em", {}, s.teaser)); tag.onclick = () => open(s); tag.classList.remove("in"); void tag.offsetWidth; tag.classList.add("in"); flip.hidden = !hand(); flip.style.bottom = (top = Math.max(top, ui.clientHeight - tag.offsetTop + 10)) + "px"; };
     const place = () => { const i = on; top = 0; for (let k = 0; k < 6; k++) spot(k); spot(i); }; // жебелер ең биік карточканың үстінде, бір орында тұрады
@@ -375,7 +377,7 @@
     for (const [k, s] of Object.entries(names)) { const a = v.act[k]; if (a.el.querySelector("button")) continue; const b = h("button", { class: "hero-hit", tabindex: "-1", title: s.title, css: `left:${-a.h * .13}px;top:${-a.h}px;width:${a.h * .26}px;height:${a.h}px` }); b.onclick = () => { const i = Object.keys(names).indexOf(k); if (hand() && i !== on) turn(i - on); else open(s); }; b.onpointerenter = e => { if (e.pointerType === "mouse" && !hand() && document.body.classList.contains("menu-on")) { hold = 2; spot(Object.keys(names).indexOf(k)); } }; a.el.append(b); }
     let hold = 0; v.refit = place; const t = token, iv = setInterval(() => { if (t !== token) return clearInterval(iv); if (hand() || hold-- > 0 || !lit) return; hold = 0; spot((on + 1) % 6); }, 3400);
     ui.append(h("div", { class: "lampglow" }), h("div", { class: "menu" }, h("h1", {}, h("span", {}, U.title), h("b", {}, "1424")), h("p", { class: "sub" }, U.sub),
-      h("ul", {}, ...it.map(([a, b, fn], i) => { const x = btn(a, fn, ""); x.append(h("span", { class: "lab" }, b)); return h("li", { css: `--i:${i}` }, x); }))), tag, flip); place();
+      h("ul", {}, ...it.map(([a, b, fn], i) => { const x = btn(a, fn, ""); x.append(h("span", { class: "lab" }, b)); return h("li", { css: `--i:${i}` }, x); }))), tag, flip, langs()); place();
     let sx = null, sy = 0; document.ontouchstart = e => { sx = t === token && lit ? e.touches[0].clientX : null; sy = e.touches[0].clientY; };
     document.ontouchend = e => { if (sx === null || t !== token) return; const p = e.changedTouches[0], dx = p.clientX - sx; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(p.clientY - sy) * 1.6) turn(dx < 0 ? 1 : -1); sx = null; };
     if (!lit) {
