@@ -61,7 +61,7 @@
   let chatOn = false, relay = null, log = null;
   // Жаңа шыққан терезеге алғашқы сәтте тиген кездейсоқ басу есептелмейді (телефонда сөз бен таңдау бір жерде тұрады)
   const fresh = (e, ms = 650) => { e.fresh = performance.now() + ms; return e; };
-  ui.addEventListener("click", e => { if (!e.isTrusted || !e.detail) return; for (let x = e.target; x && x !== ui; x = x.parentNode) if (x.fresh > performance.now()) { e.stopPropagation(); e.preventDefault(); return; } }, true);
+  ui.addEventListener("click", e => { if (!e.isTrusted || !e.detail) return; for (let x = e.target; x && x !== ui; x = x.parentNode) if (x.fresh > performance.now()) { x.fresh = performance.now() + 450; e.stopPropagation(); e.preventDefault(); return; } }, true);
   let token = 0;                          // экран ауысқанда ескі сценарий тоқтайды
   const sleep = ms => { const t = token; return new Promise(r => setTimeout(() => t === token && r(), ms)); };
   const toast = t => { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 3600); };
