@@ -18,7 +18,7 @@
 <script>/* Файл жүктелмей қалса, бет өзі қайта ашылады (ең көбі үш рет) */
 addEventListener("error", e => { if (!/^(SCRIPT|LINK)$/.test(e.target.tagName || "")) return; try { const n = +sessionStorage.retry || 0; if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 900); } } catch { /* сақтау рұқсатсыз */ } }, true);
 addEventListener("load", () => { try { if (typeof STORY + typeof LAWS + typeof LANG + typeof STAGE + typeof FILM === "objectobjectobjectobjectobject") sessionStorage.removeItem("retry"); } catch { /* сақтау рұқсатсыз */ } });</script>
-<link rel="stylesheet" href="style.css?v=12180049">
+<link rel="stylesheet" href="style.css?v=12180132">
 <script>if (matchMedia("(hover:hover)").matches) document.documentElement.classList.add("mouse"); document.documentElement.style.setProperty("--vh", innerHeight / 100 + "px");</script>
 </head>
 <body>
@@ -35,19 +35,19 @@ addEventListener("load", () => { try { if (typeof STORY + typeof LAWS + typeof L
   <button id="b-snd"></button>
   <button id="b-full"></button>
 </nav>
-<script src="js/story.js?v=12180049"></script>
-<script src="js/laws.js?v=12180049"></script>
+<script src="js/story.js?v=12180132"></script>
+<script src="js/laws.js?v=12180132"></script>
 <script>/* Таңдалған тіл: қазақшадан басқасы жеке файлдан жүктеледі */
-try { const l = localStorage.getItem("is1424-lang"); if (l === "ru" || l === "en") { document.documentElement.lang = l; document.write(`<script src="js/${l}.js?v=12180049"><\/script>`); } } catch { /* сақтау рұқсатсыз */ }</script>
-<script src="js/lang.js?v=12180049"></script>
-<script src="js/qr.js?v=12180049"></script>
-<script src="assets/size.js?v=12180049"></script>
-<script src="js/stage.js?v=12180049"></script>
-<script src="js/audio.js?v=12180049"></script>
-<script src="js/cut.js?v=12180049"></script>
-<script src="js/film.js?v=12180049"></script>
-<script src="js/game.js?v=12180049"></script>
+try { const l = localStorage.getItem("is1424-lang"); if (l === "ru" || l === "en") { document.documentElement.lang = l; document.write(`<script src="js/${l}.js?v=12180132"><\/script>`); } } catch { /* сақтау рұқсатсыз */ }</script>
+<script src="js/lang.js?v=12180132"></script>
+<script src="js/qr.js?v=12180132"></script>
+<script src="assets/size.js?v=12180132"></script>
+<script src="js/stage.js?v=12180132"></script>
+<script src="js/audio.js?v=12180132"></script>
+<script src="js/cut.js?v=12180132"></script>
+<script src="js/film.js?v=12180132"></script>
+<script src="js/game.js?v=12180132"></script>
 <script>window.OFFLINE = {"img": "is1424-img-ab3907292a", "files": ["assets/actors/aida.webp", "assets/actors/aidos.webp", "assets/actors/aidos_calm.webp", "assets/actors/aidos_give.webp", "assets/actors/aidos_phone.webp", "assets/actors/aidos_sit.webp", "assets/actors/aidos_worry.webp", "assets/actors/aigerim.webp", "assets/actors/ali.webp", "assets/actors/arman.webp", "assets/actors/arman_calm.webp", "assets/actors/arman_give.webp", "assets/actors/arman_phone.webp", "assets/actors/arman_sit.webp", "assets/actors/arman_worry.webp", "assets/actors/aruzhan.webp", "assets/actors/baurzhan.webp", "assets/actors/boss.webp", "assets/actors/clerk.webp", "assets/actors/contractor.webp", "assets/actors/dana.webp", "assets/actors/dana_calm.webp", "assets/actors/dana_give.webp", "assets/actors/dana_phone.webp", "assets/actors/dana_sit.webp", "assets/actors/dana_worry.webp", "assets/actors/daniyar.webp", "assets/actors/daughter.webp", "assets/actors/director.webp", "assets/actors/erasyl.webp", "assets/actors/father.webp", "assets/actors/founder.webp", "assets/actors/friend.webp", "assets/actors/inspector.webp", "assets/actors/investigator.webp", "assets/actors/madina.webp", "assets/actors/madina_calm.webp", "assets/actors/madina_give.webp", "assets/actors/madina_phone.webp", "assets/actors/madina_sit.webp", "assets/actors/madina_worry.webp", "assets/actors/manager.webp", "assets/actors/member.webp", "assets/actors/mother.webp", "assets/actors/nurlan.webp", "assets/actors/police.webp", "assets/actors/sanzhar.webp", "assets/actors/sanzhar_calm.webp", "assets/actors/sanzhar_give.webp", "assets/actors/sanzhar_phone.webp", "assets/actors/sanzhar_sit.webp", "assets/actors/sanzhar_worry.webp", "assets/actors/teacher.webp", "assets/actors/timur.webp", "assets/actors/yerlan.webp", "assets/actors/yerlan_calm.webp", "assets/actors/yerlan_give.webp", "assets/actors/yerlan_phone.webp", "assets/actors/yerlan_sit.webp", "assets/actors/yerlan_worry.webp", "assets/bg/archive.jpg", "assets/bg/archive_b.jpg", "assets/bg/board.jpg", "assets/bg/board_b.jpg", "assets/bg/cafe.jpg", "assets/bg/cafe_b.jpg", "assets/bg/cell.jpg", "assets/bg/cell_b.jpg", "assets/bg/city.jpg", "assets/bg/city_b.jpg", "assets/bg/class.jpg", "assets/bg/class_b.jpg", "assets/bg/corridor.jpg", "assets/bg/corridor_b.jpg", "assets/bg/court.jpg", "assets/bg/court_b.jpg", "assets/bg/flat.jpg", "assets/bg/flat_b.jpg", "assets/bg/kitchen.jpg", "assets/bg/kitchen_b.jpg", "assets/bg/night.jpg", "assets/bg/night_b.jpg", "assets/bg/office.jpg", "assets/bg/office_b.jpg", "assets/bg/parking.jpg", "assets/bg/parking_b.jpg", "assets/bg/police.jpg", "assets/bg/police_b.jpg", "assets/bg/restaurant.jpg", "assets/bg/restaurant_b.jpg", "assets/bg/road.jpg", "assets/bg/road_b.jpg", "assets/bg/ruin.jpg", "assets/bg/ruin_b.jpg", "assets/bg/stop.jpg", "assets/bg/stop_b.jpg", "assets/bg/x_back.jpg", "assets/bg/x_back_b.jpg", "assets/bg/x_copy.jpg", "assets/bg/x_copy_b.jpg", "assets/bg/x_count.jpg", "assets/bg/x_count_b.jpg", "assets/bg/x_door.jpg", "assets/bg/x_door_b.jpg", "assets/bg/x_give.jpg", "assets/bg/x_give_b.jpg", "assets/bg/x_hand.jpg", "assets/bg/x_hand_b.jpg", "assets/bg/x_hold.jpg", "assets/bg/x_hold_b.jpg", "assets/bg/x_phone.jpg", "assets/bg/x_phone_b.jpg", "assets/bg/x_refuse.jpg", "assets/bg/x_refuse_b.jpg", "assets/bg/x_shake.jpg", "assets/bg/x_shake_b.jpg", "assets/bg/x_sign.jpg", "assets/bg/x_sign_b.jpg", "assets/bg/x_speak.jpg", "assets/bg/x_speak_b.jpg", "assets/bg/x_take.jpg", "assets/bg/x_take_b.jpg", "assets/bg/x_type.jpg", "assets/bg/x_type_b.jpg", "assets/bg/x_walk.jpg", "assets/bg/x_walk_b.jpg", "assets/bg/x_write.jpg", "assets/bg/x_write_b.jpg", "assets/bg/yard.jpg", "assets/bg/yard_b.jpg", "assets/prop/ad.webp", "assets/prop/camera.webp", "assets/prop/candy.webp", "assets/prop/card.webp", "assets/prop/cert.webp", "assets/prop/crack.webp", "assets/prop/desk.webp", "assets/prop/drawing.webp", "assets/prop/envelope.webp", "assets/prop/fire.webp", "assets/prop/folder.webp", "assets/prop/key.webp", "assets/prop/laptop.webp", "assets/prop/list.webp", "assets/prop/officer.webp", "assets/prop/pen.webp", "assets/prop/phone.webp", "assets/prop/photo.webp", "assets/prop/poster.webp", "assets/prop/room.webp", "assets/prop/ruinpic.webp", "assets/prop/school.webp", "assets/prop/usb.webp", "assets/prop/video.webp", "assets/prop/watch.webp"]};</script>
-<script src="js/offline.js?v=12180049"></script>
+<script src="js/offline.js?v=12180132"></script>
 </body>
 </html>

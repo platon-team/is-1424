@@ -105,7 +105,7 @@
       for (const [who, img, x, y, flip, from, room] of [...s.who].sort((p, q) => p[3] - q[3])) {
         if (o.only && !o.only.includes(who)) continue;
         if (from === "i") { this.act[who] = { who, inset: [img, room], x: 800, y: 900, h: 600, d: 1 }; continue; }
-        const full = (y - b.h) * b.f, d = 1 + Math.max(0, y - 760) / 2600, l = layer(this.el, d), a = el("ac", `left:${x}px;top:${y}px;filter:${b.c || "none"};--dl:${-(x % 37) / 10}s`);
+        const full = Math.min((y - b.h) * b.f, y - 72), d = 1 + Math.max(0, y - 760) / 2600, l = layer(this.el, d), a = el("ac", `left:${x}px;top:${y}px;filter:${b.c || "none"};--dl:${-(x % 37) / 10}s`);
         l.append(a); this.act[who] = { who, el: a, l, x, y, d, flip, full, from }; this.pose(who, img);
         if (o.enter && from) a.classList.add("off", "from-" + from);
       }
@@ -124,8 +124,13 @@
       const all = Object.values(this.act).filter(a => a.el), on = all.filter(a => !a.el.classList.contains("off")), A = on.length ? on : all.filter(a => a.who === "me"); for (const a of all) a.el.classList.remove("dim"); let x = 800;
       // Тік экранға сахнаның бір бөлігі ғана сыяды: екі адам сыйса – екеуі, әйтпесе бас кейіпкер
       if (!this.o.w && this.W < this.H * .8 && A.length) { const X = A.map(a => a.x), lo = Math.min(...X), hi = Math.max(...X), half = this.W / 2 / (this.k * z); x = hi - lo < half * 1.15 ? (lo + hi) / 2 : (this.act.me?.el ? this.act.me : A[0]).x; }
-      const me = A.find(a => a.x === x) || (!this.o.w && this.W < this.H * .8 && A.length ? A[0] : null), y = me && this.pad ? Math.max(450, me.y - me.h * .9 + .12 * this.H / (this.k * z)) : 450;
+      const me = A.find(a => a.x === x) || (!this.o.w && this.W < this.H * .8 && A.length ? A[0] : null), y = me && this.pad ? Math.max(450, me.y - me.h * .9 + .12 * this.H / (this.k * z)) : this.headroom(A, z);
       return this.look(x, y, z, jump);
+    }
+    // Аласа терезеде сахнаның үсті қиылады: камера бастар көрінгенше көтеріледі, бірақ төмендегі айғақты жасырмайды
+    headroom(A, z) {
+      if (this.o.w || !A.length) return 450; const k = this.k * z, top = Math.min(...A.map(a => a.y - a.h)), low = Math.max(0, ...(this.s.look || []).map(l => l[2] + (pic(l[0]) ? l[3] / 2 : -l[3] / 5)));
+      return Math.min(450, Math.max(top + (this.H / 2 - Math.min(62, this.H * .11)) / k, low - (this.H / 2 - Math.min(120, this.H * .2)) / k));
     }
     // Кейіпкердің басын экранның (ax, ay) нүктесіне әкелу; vis – бойының қанша бөлігі көрінеді
     face(who, ax, ay, vis, jump) {

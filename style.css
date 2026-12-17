@@ -437,25 +437,25 @@ img.bust.q{height:215%;top:6%}img.bust.l{left:33%;height:200%;top:12%}img.bust.r
 html:not(.mouse) .suspect em{min-height:2.7em}
 @media(orientation:landscape){.flip{left:auto;right:calc(3vw + env(safe-area-inset-right));gap:12px}.flip button{width:46px;height:46px}}
 /* Тіл таңдау: мәзірдің сол жақ жоғарғы бұрышы, алғашқы қараңғы экранда да көрінеді */
-.langs{position:absolute;left:calc(clamp(20px,4.4vw,84px) + env(safe-area-inset-left));top:14px;z-index:26;display:flex;gap:4px;font:16px var(--lab)}
-.langs button{min-width:52px;padding:10px 12px;color:var(--text);text-shadow:0 1px 4px #000;border-bottom:3px solid transparent}.langs button:where(.mouse *):hover{color:var(--lamp)}
-.langs button[aria-pressed=true]{color:var(--lamp);border-color:var(--lamp)}
-@media(max-height:520px){.langs{left:calc(min(330px,44vw) + clamp(20px,4.4vw,84px) + 14px + env(safe-area-inset-left));top:2px;font-size:14px}.langs button{min-width:46px;padding:9px 10px 7px}}
-@media(max-width:820px) and (orientation:portrait){.langs{left:6px;top:env(safe-area-inset-top);font-size:15px}.langs button{min-width:48px;padding:12px 10px 9px}}
-.menu-on #b-home{display:none}
-@media(max-width:380px) and (orientation:portrait){.langs{left:2px;gap:0}.langs button{min-width:44px;padding-inline:8px}}
 
-/* Мәзірде дыбыс пен толық экран сол жақта, оң бұрышта QR-код */
-.menu-on #tools{right:auto;left:calc(clamp(20px,4.4vw,84px) + 182px + env(safe-area-inset-left));font-size:16px}
-.qr{position:absolute;right:calc(22px + env(safe-area-inset-right));top:20px;z-index:26;display:grid;gap:5px;width:clamp(112px,9.6vw,190px);padding:5px 5px 8px;background:#fff;color:var(--ink);box-shadow:0 8px 22px rgba(0,0,0,.55);font:15px/1.15 var(--lab);text-align:center}
-.qr i,.qr-full i{display:block}.qr svg,.qr-full svg{display:block;width:100%;height:auto}
+/* Белгілер: тіл, дыбыс, толық экран, QR */
+#tools svg,.langs svg,.qr span svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#tools svg .f,.qr span .f{fill:currentColor}.qr span .f{stroke:none}
+#tools svg,.langs svg{filter:drop-shadow(0 1px 3px #000)}#tools{align-items:center}
+.menu-on #b-home{display:none}
+/* Мәзірдің сол жағында тіл, дыбыс пен толық экран, оң бұрышында QR-код. Код кейіпкерлердің басынан жоғары аяқталады */
+.langs{--x:calc(clamp(20px,4.4vw,84px) + env(safe-area-inset-left));position:absolute;left:var(--x);top:14px;z-index:26;display:flex;align-items:center;gap:4px;font:16px var(--lab)}
+.langs i{color:var(--text);margin-right:2px}.langs button{min-width:50px;padding:10px 8px 8px;color:var(--text);text-shadow:0 1px 4px #000;border-bottom:3px solid transparent}.langs button:where(.mouse *):hover{color:var(--lamp)}
+.langs button[aria-pressed=true]{color:var(--lamp);border-color:var(--lamp)}
+.menu-on #tools{right:auto;left:calc(clamp(20px,4.4vw,84px) + 206px + env(safe-area-inset-left))}
+.qr{position:absolute;right:12px;top:10px;z-index:26;width:111px;padding:0;background:#fff;color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.5);transition:width .5s var(--out)}.unlit .qr{width:222px}@media(min-height:760px){.qr{width:148px}}@media(min-height:940px){.qr{width:185px}.unlit .qr{width:296px}}
+.qr i,.qr-full i{display:block}.qr svg,.qr-full svg{display:block;width:100%;height:auto}.qr span{display:none}
 .qr:where(.mouse *):hover{outline:4px solid var(--lamp)}
 .zoom.qr-full{display:block;width:min(560px,100%);padding:22px 26px 24px;transform:none;text-align:center}
-.zoom.qr-full i{width:min(100%,calc(var(--vh)*56));margin:10px auto 12px}.zoom.qr-full h3{margin:0}.zoom.qr-full p{margin:0 0 8px}.zoom.qr-full .lab{font-size:21px;color:var(--ink);overflow-wrap:anywhere}.zoom.qr-full .off{font:16px var(--lab);color:#3f6a44}.zoom.qr-full .off:empty{display:none}.zoom.qr-full .btn{margin:8px 0 0}
-@media(max-height:520px){.menu-on #tools{left:calc(min(330px,44vw) + clamp(20px,4.4vw,84px) + 164px + env(safe-area-inset-left));font-size:13px}.qr{right:calc(3vw + env(safe-area-inset-right));top:44px;width:86px;padding:2px}.qr span{display:none}
- .zoom.qr-full{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:center;width:min(640px,100%);padding:14px 18px;text-align:left}.zoom.qr-full i{grid-row:1/5;width:calc(var(--vh)*74);margin:0}.zoom.qr-full .lab{font-size:16px}}
-@media(max-height:520px) and (max-width:700px){.menu-on #tools{left:calc(44vw + 156px);gap:0;font-size:12.5px}.menu-on #tools button{padding-inline:5px;white-space:nowrap}.langs{left:calc(44vw + 34px);gap:0}.langs button{min-width:38px;padding-inline:4px}}
-@media(max-width:820px) and (orientation:portrait){.menu-on #tools{left:0;top:calc(env(safe-area-inset-top) + 42px);font-size:14px}.menu-on #tools button{padding:11px 10px}.qr{right:10px;top:calc(10px + env(safe-area-inset-top));width:84px;padding:2px}.qr span{display:none}.menu h1{top:calc(env(safe-area-inset-top) + 94px)}
- .zoom.qr-full{padding:18px}}
-@media(max-width:560px) and (max-height:720px) and (orientation:portrait){.menu h1{top:calc(env(safe-area-inset-top) + 88px);font-size:30px}}
+.zoom.qr-full i{width:min(100%,calc(var(--vh)*58));margin:10px auto 12px}.zoom.qr-full h3{margin:0}.zoom.qr-full p{margin:0 0 8px;font-size:21px;color:var(--ink);overflow-wrap:anywhere}.zoom.qr-full .btn{margin:8px 0 0}
+@media(min-height:521px) and (max-height:790px) and (orientation:landscape){.menu{top:calc(50% + 22px)}.menu h1{font-size:clamp(44px,8.6vh,62px)}.menu .sub{margin:14px 0}.menu ul{gap:7px}.menu li button,.menu li:first-child button{min-height:clamp(42px,6.6vh,52px);padding-block:5px;font-size:20px}}
+@media(max-height:520px){.langs{left:calc(min(330px,44vw) + var(--x) + 12px);top:0;font-size:14px;gap:0}.langs button{min-width:42px;padding:11px 6px 8px}.menu-on #tools{left:calc(min(330px,44vw) + clamp(20px,4.4vw,84px) + 168px + env(safe-area-inset-left));top:0;gap:0}#tools svg,.langs svg,.qr span svg{width:20px;height:20px}#tools #b-snd,#tools #b-full{padding:10px 11px}
+ .zoom.qr-full{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:center;width:min(640px,100%);padding:14px 18px;text-align:left}.zoom.qr-full i{grid-row:1/4;width:calc(var(--vh)*74);margin:0}.zoom.qr-full p{font-size:16px}}
+@media(max-width:820px) and (orientation:portrait){.langs{left:8px;top:env(safe-area-inset-top);font-size:15px;gap:0}.langs button{min-width:44px;padding:13px 6px 9px}.menu-on #tools{left:168px;gap:0}#tools svg,.langs svg,.qr span svg{width:22px;height:22px}#tools #b-snd,#tools #b-full{padding:12px 11px}.zoom.qr-full{padding:18px}}
+@media(max-height:520px),(max-width:820px) and (orientation:portrait){.qr,.unlit .qr{width:auto;top:env(safe-area-inset-top);right:calc(4px + env(safe-area-inset-right));background:none;box-shadow:none;color:var(--text);padding:11px}.qr i{display:none}.qr span{display:block}.qr span svg{filter:drop-shadow(0 1px 3px #000)}}
 @media(max-width:820px){.zoom.qr-full .btn{width:100%}}
+@media(max-height:400px) and (orientation:landscape){.menu:has(li:nth-child(7)) h1{font-size:32px}.menu:has(li:nth-child(7)) ul{gap:4px;margin-top:8px}.menu:has(li:nth-child(7)) li button,.menu:has(li:nth-child(7)) li:first-child button{min-height:clamp(30px,10.4vh,38px);padding-block:2px}}

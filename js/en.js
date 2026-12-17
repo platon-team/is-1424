@@ -4206,7 +4206,7 @@ window.TEXTS = {
   "4": "Report corruption: 1424 (free of charge) or eOtinish.kz"
  }
 };
-window.EXTRA = {"Алдыңғы кейіпкер": "Previous character", "Келесі кейіпкер": "Next character", "Телефоннан ойна": "Play on your phone", "Ойынды телефоннан аш": "Open the game on your phone", "Интернетсіз де ашылады": "Saved: the game opens without internet", "Интернетсіз ашу үшін сақталуда:": "Saving for play without internet:"};
+window.EXTRA = {"Алдыңғы кейіпкер": "Previous character", "Келесі кейіпкер": "Next character", "Ойынды телефоннан аш": "Open the game on your phone"};
 /* Official English text from adilet.zan.kz. */
 window.LAWS = {
  "p24": {

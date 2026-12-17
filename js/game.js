@@ -49,6 +49,13 @@
   };
 
   /* ---------- көмекшілер ---------- */
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, speaker = '<path class="f" d="M3 9v6h4l5 4.5v-15L7 9z"/>';
+  const ICON = {
+    globe: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 2.6 4.2 5.6 4.2 9s-1.2 6.4-4.2 9c-3-2.6-4.2-5.6-4.2-9S9 5.6 12 3z"/>'),
+    on: svg(speaker + '<path d="M15.5 8.8a4.6 4.6 0 0 1 0 6.4M18.2 6a8.4 8.4 0 0 1 0 12"/>'), off: svg(speaker + '<path d="M16 9.5l5 5M21 9.5l-5 5"/>'),
+    grow: svg('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'), shrink: svg('<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>'),
+    qr: svg('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path class="f" d="M13.5 13.5h3v3h-3zM17.5 17.5h3v3h-3zM17.5 13.5h3v1.6h-3zM13.5 18.9h1.6v1.6h-1.6z"/>')
+  };
   const h = (tag, props = {}, ...kids) => {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(props)) {
@@ -361,12 +368,12 @@
   const found = () => EIDS.filter(id => db.routes[id]).length;
   let lit = false;                       // алғашқы ашылуда бөлме қараңғы: шам бірінші басқанда жанады
   try { lit = !!sessionStorage.lit; sessionStorage.removeItem("lit"); } catch { /* сақтау рұқсатсыз */ }
-  const langs = () => h("div", { class: "langs", role: "group" }, ...LANG.all.map(([l, t, full]) => h("button", { lang: l, title: full, "aria-label": full, "aria-pressed": String(l === LANG.now), onclick: () => { if (l === LANG.now) return; if (lit) try { sessionStorage.lit = 1; } catch { /* сақтау рұқсатсыз */ } LANG.set(l); } }, t)));
-  // QR-код: бұрышта кішкентай, басқанда үлкейеді. Астындағы жол сайттың интернетсіз ашылуға дайын екенін айтады
-  const qrCode = () => h("button", { class: "qr", "aria-label": LANG.tr("Ойынды телефоннан аш"), onclick: () => { SND.init(); SND.fx("paper"); qrBig(); } }, h("i", { html: QR.svg }), h("span", {}, LANG.tr("Телефоннан ойна")));
+  const langs = () => h("div", { class: "langs", role: "group" }, h("i", { html: ICON.globe }), ...LANG.all.map(([l, t, full]) => h("button", { lang: l, title: full, "aria-label": full, "aria-pressed": String(l === LANG.now), onclick: () => { if (l === LANG.now) return; if (lit) try { sessionStorage.lit = 1; } catch { /* сақтау рұқсатсыз */ } LANG.set(l); } }, t)));
+  // QR-код: компьютерде бұрышта тұрады, телефонда тек белгісі көрінеді. Басқанда үлкейеді
+  const qrCode = () => h("button", { class: "qr", "aria-label": LANG.tr("Ойынды телефоннан аш"), onclick: () => { SND.init(); SND.fx("paper"); qrBig(); } }, h("i", { html: QR.svg }), h("span", { html: ICON.qr }));
   function qrBig() {
     const back = document.activeElement, close = () => { over.replaceChildren(); back?.focus({ preventScroll: true }); }, b = btn(U.close, close);
-    over.replaceChildren(h("div", { class: "zoom qr-full", role: "dialog", "aria-modal": "true", "aria-label": LANG.tr("Ойынды телефоннан аш") }, h("h3", {}, LANG.tr("Ойынды телефоннан аш")), h("i", { html: QR.svg }), h("p", { class: "lab" }, QR.url.replace(/^https:\/\/|\/$/g, "")), h("p", { class: "off" }, window.OFFLINE?.text?.() || ""), b));
+    over.replaceChildren(h("div", { class: "zoom qr-full", role: "dialog", "aria-modal": "true", "aria-label": LANG.tr("Ойынды телефоннан аш") }, h("h3", {}, LANG.tr("Ойынды телефоннан аш")), h("i", { html: QR.svg }), h("p", { class: "lab" }, QR.url.replace(/^https:\/\/|\/$/g, "")), b));
     over.onclick = e => { if (e.target === over) close(); }; b.focus({ preventScroll: true });
   }
   function menu() {
@@ -410,9 +417,11 @@
   function credits() { screen("page-on"); go("plain", "mid"); ui.append(h("div", { class: "page credits" }, h("h1", {}, U.credits), ...T.credits.map(t => h("p", {}, t)), h("div", { class: "row" }, btn(U.home, menu)))); }
 
   /* ---------- басқару ---------- */
-  $("#b-home").textContent = U.home; $("#b-chat").textContent = U.chat; $("#b-chat").onclick = () => { SND.init(); SND.fx("paper"); chatSet(!chatOn); }; $("#b-snd").textContent = U.soundOn; $("#b-full").textContent = U.full;
+  $("#b-home").textContent = U.home; $("#b-chat").textContent = U.chat; $("#b-chat").onclick = () => { SND.init(); SND.fx("paper"); chatSet(!chatOn); }; 
   $("#b-home").onclick = () => { SND.init(); SND.fx("click"); menu(); };
-  $("#b-snd").onclick = e => { SND.init(); e.target.textContent = SND.toggle() ? U.soundOn : U.soundOff; };
+  const face = (b, icon, name) => { b.innerHTML = ICON[icon]; b.title = name; b.setAttribute("aria-label", name); }, full = () => face($("#b-full"), document.fullscreenElement ? "shrink" : "grow", U.full);
+  face($("#b-snd"), "on", U.soundOn); full(); document.addEventListener("fullscreenchange", full);
+  $("#b-snd").onclick = () => { SND.init(); const on = SND.toggle(); face($("#b-snd"), on ? "on" : "off", on ? U.soundOn : U.soundOff); };
   if (!document.fullscreenEnabled) $("#b-full").hidden = true;
   $("#b-full").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
   addEventListener("pointerdown", () => SND.init(), { once: true });
