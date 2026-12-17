@@ -18,7 +18,7 @@
 <script>/* Файл жүктелмей қалса, бет өзі қайта ашылады (ең көбі үш рет) */
 addEventListener("error", e => { if (!/^(SCRIPT|LINK)$/.test(e.target.tagName || "")) return; try { const n = +sessionStorage.retry || 0; if (n < 3) { sessionStorage.retry = n + 1; setTimeout(() => location.reload(), 900); } } catch { /* сақтау рұқсатсыз */ } }, true);
 addEventListener("load", () => { try { if (typeof STORY + typeof LAWS + typeof STAGE + typeof FILM === "objectobjectobjectobject") sessionStorage.removeItem("retry"); } catch { /* сақтау рұқсатсыз */ } });</script>
-<link rel="stylesheet" href="style.css?v=12171135">
+<link rel="stylesheet" href="style.css?v=12171155">
 <script>if (matchMedia("(hover:hover)").matches) document.documentElement.classList.add("mouse"); document.documentElement.style.setProperty("--vh", innerHeight / 100 + "px");</script>
 </head>
 <body>
@@ -35,13 +35,13 @@ addEventListener("load", () => { try { if (typeof STORY + typeof LAWS + typeof S
   <button id="b-snd"></button>
   <button id="b-full"></button>
 </nav>
-<script src="js/story.js?v=12171135"></script>
-<script src="js/laws.js?v=12171135"></script>
-<script src="assets/size.js?v=12171135"></script>
-<script src="js/stage.js?v=12171135"></script>
-<script src="js/audio.js?v=12171135"></script>
-<script src="js/cut.js?v=12171135"></script>
-<script src="js/film.js?v=12171135"></script>
-<script src="js/game.js?v=12171135"></script>
+<script src="js/story.js?v=12171155"></script>
+<script src="js/laws.js?v=12171155"></script>
+<script src="assets/size.js?v=12171155"></script>
+<script src="js/stage.js?v=12171155"></script>
+<script src="js/audio.js?v=12171155"></script>
+<script src="js/cut.js?v=12171155"></script>
+<script src="js/film.js?v=12171155"></script>
+<script src="js/game.js?v=12171155"></script>
 </body>
 </html>
