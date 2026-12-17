@@ -1,7 +1,10 @@
 /* Хронометраж – комикс-фильм. Әр көрініс – комикстің бір беті: камера кадрдан кадрға көшеді,
    соңында бетті түгел көрсетеді. Ойынның көрсеткіштері мен батырмалары мұнда көрінбейді. */
 (() => {
-  const G = window.STAGE; let PW = 1600, PH = 1290; const GAP = 18, SL = 34; let timer = [], nextFn = null, gone = 0;
+  const G = window.STAGE; let PW = 1600, PH = 1290; const GAP = 18, SL = 34; let timer = [], nextFn = null, gone = 0, blobs = [];
+  // Телефон мен планшет: кадрлар жеңіл суретпен шығады (stage.js, paint). Қатқан анимация да қабат ұстап тұрмауы керек
+  const lite = () => window.LITE ?? !document.documentElement.classList.contains("mouse");
+  const settle = el => { for (const a of el.getAnimations?.({ subtree: true }) || []) try { if (a.effect.getTiming().iterations !== Infinity) { a.finish(); if (!a.effect.pseudoElement) a.commitStyles(); } a.cancel(); } catch { a.cancel(); } };
   // Беттегі кадрлардың орны: әр қатарда ені бойынша бөліктер
   const PLAN = { 1: [[1]], 2: [[1], [1]], 3: [[1], [.52, .48]], 4: [[.6, .4], [.42, .58]], 5: [[.6, .4], [.31, .31, .38]], 6: [[.4, .28, .32], [.32, .3, .38]], 7: [[.5, .5], [.32, .34, .34], [.46, .54]], 8: [[.5, .5], [.32, .34, .34], [.36, .3, .34]], 9: [[.4, .28, .32], [.32, .34, .34], [.36, .3, .34]] };
   // Шешімнің салдары: сол әрекеттің айғағы іске тігіліп жатады
@@ -47,7 +50,7 @@
   }
 
   /* Бір беттің кадрларын салу */
-  function fill(o, pg, pi, bs, px, py, film) {
+  function fill(o, pg, pi, bs, px, py, film, flat) {
     const { s, T, U, h } = o;
     // Жалпы көріністе ешкімнің басы кадрдан шықпауы керек
     const up = v => Math.min(...Object.values(v.act).filter(a => a.el).map(a => a.y - a.h * (/_sit$/.test(a.img) ? .96 : 1.04)), 490) - 34 + v.H / 2 / v.k / 1.02;
@@ -57,7 +60,7 @@
         const pan = h("div", { class: `pan ${q.k || ""}`, css: `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;--fs:${txt}px` }), clip = h("div", { class: "clip", css: `clip-path:polygon(${poly});filter:${o.tone(pg.m)}` }); pan.append(clip);
         q.b = { x: px + b.x, y: py + b.y, w: b.w, h: b.h }; q.el = pan;
         if (q.view) {
-          const v = new G.View(clip, q.view, { w: b.w, h: b.h, max: 3.4, enter: i > 0 || pi >= o.p.length ? 0 : 1 }); v.ease = .028; q.v = v;
+          const v = new G.View(clip, q.view, { w: b.w, h: b.h, flat, max: 3.4, enter: i > 0 || pi >= o.p.length ? 0 : 1 }); v.ease = .028; q.v = v; if (flat) { clip.style.filter = "none"; clip.append(q.cv = h("img", { class: "flat", alt: "" })); }
           // Кең кадрда сөз кейіпкердің қасында тұрады, тар кадрда – басының үстінде не астында
           const a0 = v.act[q.face], c0 = q.near ? .42 : .56; q.side = q.say && a0?.el && b.w / b.h > 1.45 ? (a0.x < 800 ? "r" : "l") : ""; q.f = q.side ? [q.side === "r" ? .25 : .75, .42, c0] : [.5, q.say ? .7 : .4, c0];
           q.go = () => {
@@ -89,16 +92,16 @@
      Басқа аяқталу таңдалса, тек өзгерген беттер ауысады: комикс қайта ашылмайды, оқырман орнында қалады.
      Экраннан алыс беттердің суреттері босатылады, әйтпесе телефонның жады толып, браузер сайтты өзі қайта жүктейді. */
   function read(o0) {
-    const { ui, h } = o0, film = o0.tall(); gone++; PW = film ? 860 : 1600;
+    const { ui, h } = o0, film = o0.tall(), flat = lite(); gone++; PW = film ? 860 : 1600;
     const root = h("div", { class: "comic", tabindex: "-1" }, h("header", {}, ...o0.head)), foot = h("footer", { class: "row" }, ...o0.foot); let sheets = [];
     const near = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.make()), { root, rootMargin: `${Math.min(900, innerHeight * 1.5)}px 0px` });
-    const far = new IntersectionObserver(es => es.forEach(e => e.isIntersecting || e.target.drop()), { root, rootMargin: `${Math.min(2600, innerHeight * 3)}px 0px` });
+    const far = new IntersectionObserver(es => es.forEach(e => e.isIntersecting || e.target.drop()), { root, rootMargin: `${flat ? 1500 : Math.min(2600, innerHeight * 3)}px 0px` });
     const seen = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && sheets.includes(e.target) && o0.at(sheets.indexOf(e.target))), { root, rootMargin: "-45% 0px -54% 0px" });
     const sheetOf = (o, pg, pi, key) => {
       const n = pg.list.length, ph = (PLAN[n] || PLAN[9]).length * 430 + GAP, bs = film ? strip(pg.list) : boxes(n, pi % 2, ph), H = film ? bs[n - 1].y + bs[n - 1].h + GAP : ph;
       const sheet = h("section", { class: "sheet", "aria-label": LANG.page(pi + 1), css: `aspect-ratio:${PW}/${H}` }); sheet.key = key; sheet.no = h("span", { class: "no" }, String(pi + 1));
-      sheet.make = () => { if (pg.el) return; pg.el = h("div", { class: "pg on", css: `left:0;top:0;width:${PW}px;height:${H}px` }); sheet.append(pg.el); fill(o, pg, pi, bs, 0, 0, film); for (const q of pg.list) { q.go?.(); if (q.v) { q.still(); o.live.delete(q.v); } q.el.classList.add("on", "set", "txt"); } };
-      sheet.drop = () => { if (!pg.el) return; pg.el.remove(); pg.el = null; for (const q of pg.list) q.el = q.v = q.go = q.still = null; };
+      sheet.make = () => { if (pg.el) return; pg.el = h("div", { class: "pg on", css: `left:0;top:0;width:${PW}px;height:${H}px` }); sheet.append(pg.el); fill(o, pg, pi, bs, 0, 0, film, flat); for (const q of pg.list) { q.go?.(); if (q.v) { q.still(); o.live.delete(q.v); } q.el.classList.add("on", "set", "txt"); } if (flat) { settle(pg.el); for (const q of pg.list) if (q.cv?.isConnected) G.paint(q.v, q.cv, root.querySelector(".sheet").clientWidth / PW * Math.min(2.5, devicePixelRatio || 1), o.tone(pg.m)); } };
+      sheet.drop = () => { if (!pg.el) return; pg.el.remove(); pg.el = null; for (const q of pg.list) { if (q.cv) { q.cv.dead = true; if (q.cv.src) URL.revokeObjectURL(q.cv.src); q.cv = null; } q.el = q.v = q.go = q.still = null; } };
       return sheet;
     };
     // Қай беттен бастап өзгергенін қайтарады
@@ -118,7 +121,9 @@
     const { s, p: path, T, U, ui, h, btn, live, calm } = o, film = o.tall(), tall = () => film, my = ++gone, ok = () => my === gone && o.alive(); let paused = false, jump = false, rate = 1;
     const wait = ms => new Promise(r => { let left = ms; const iv = setInterval(() => { if (!ok()) return clearInterval(iv); if (jump || (!paused && (left -= 50 * rate) <= 0)) { clearInterval(iv); nextFn = null; jump = false; r(); } }, 50); timer.push(iv); nextFn = () => { jump = true; }; });
     const rest = ms => new Promise(r => { const q = setTimeout(() => ok() && r(), calm ? 60 : ms); timer.push(q); });
-    PW = film ? 860 : 1600; PH = film ? 4400 : 1290;
+    PW = film ? 860 : 1600; PH = film ? 4400 : 1290; const flat = lite();
+    // Телефонда өтіп кеткен кадр бір суретке айналады, әйтпесе соңына дейін бүкіл фильм жадта тұрады
+    const freeze = (q, pg) => { if (!flat || !ok() || !q.el) return; settle(q.el); if (!q.v?.el.isConnected) return; const im = h("img", { class: "flat", alt: "" }), box = q.v.el.parentNode; G.paint(q.v, im, innerWidth / PW * 1.6, o.tone(pg.m)).then(() => { if (!im.src) return; if (!ok()) return URL.revokeObjectURL(im.src); blobs.push(im.src); box.style.filter = "none"; q.v.el.replaceWith(im); }); };
     const board = h("div", { class: "board" }), bar = h("div", { class: "reel" }, h("i")), root = h("div", { class: "film", onclick: () => next() }, board, h("div", { class: "lb" }), h("div", { class: "lb b" }));
     const stopB = btn(U.pause, () => { paused = !paused; stopB.textContent = paused ? U.play : U.pause; root.classList.toggle("paused", paused); }, "btn alt");
     const fastB = btn(U.fast, () => { rate = rate === 1 ? 1.8 : 1; fastB.textContent = rate === 1 ? U.fast : U.slow; }, "btn alt");
@@ -139,10 +144,10 @@
     for (let pi = 0; pi < pages.length; pi++) {
       const pg = pages[pi]; build(pg, pi); if (pages[pi + 1]) setTimeout(() => ok() && build(pages[pi + 1], pi + 1), 1600); pg.el.classList.add("on"); SND.mood(pi === LASTP ? (o.o === "clean" || o.o === "turn" ? "good" : o.o === "scar" ? "low" : "bad") : o.moodOf(o.meters(pi)));
       for (const q of pg.list) {
-        if (skipTo && pi < LASTP) { q.el.classList.add("on", "set"); q.go?.(); if (q.v) { q.still(); live.delete(q.v); } done++; continue; }
+        if (skipTo && pi < LASTP) { q.el.classList.add("on", "set"); q.go?.(); if (q.v) { q.still(); live.delete(q.v); } freeze(q, pg); done++; continue; }
         const first = q === pg.list[0], ms = first ? 1250 : 900; q.go?.(); aim(q.b.x, q.b.y, q.b.w, q.b.h, tall() ? .96 : .93, ms); SND.fx(first ? "paper" : "whoosh"); await rest(first ? 620 : 380);
         q.el.classList.add("on", "now"); if (q.fx) CUT.sound(q.fx); bar.firstChild.style.transform = `scaleX(${++done / total})`; await rest(420); if (q.say) SND.fx("pop"); q.el.classList.add("txt");
-        const len = (q.say || "").length + (q.nar || "").length; await wait(q.why ? 6500 : q.pick ? 3400 : Math.max(1400, Math.min(4600, 600 + len * 33)) + (q.chips ? 900 : 0)); q.el.classList.remove("now"); { const e = q.el; setTimeout(() => e.classList.add("set"), 1600); } if (q.v) { const v = q.v; setTimeout(() => live.delete(v), 1500); }
+        const len = (q.say || "").length + (q.nar || "").length; await wait(q.why ? 6500 : q.pick ? 3400 : Math.max(1400, Math.min(4600, 600 + len * 33)) + (q.chips ? 900 : 0)); q.el.classList.remove("now"); { const e = q.el; setTimeout(() => { e.classList.add("set"); freeze(q, pg); }, 1600); } if (q.v) { const v = q.v; setTimeout(() => live.delete(v), 1500); }
       }
       if (skipTo && pi < LASTP) { pg.list.forEach(q => q.el.classList.add("txt")); continue; }
       const [x, y] = at(pi); if (!tall()) { aim(x, y, PW, PH, .95, 1300); SND.fx("whoosh"); } await wait(pi === LASTP ? 2000 : tall() ? 200 : 900);
@@ -152,5 +157,5 @@
     ui.append(h("div", { class: "endcard " + o.o }, h("h2", {}, end.title), h("p", {}, T.outcome[o.o]), h("div", { class: "track" }, ...acts.map(a => h("i", { class: a.k }))), h("span", {}, T.why[o.o]), h("div", { class: "row" }, btn(U.archive, o.end), btn(U.replay, o.again, "btn alt"))));
     function next() { nextFn?.(); }
   }
-  window.FILM = { run, read, next: () => nextFn?.(), stop: () => { gone++; timer.forEach(clearInterval); timer.forEach(clearTimeout); timer = []; nextFn = null; } };
+  window.FILM = { run, read, next: () => nextFn?.(), stop: () => { gone++; blobs.splice(0).forEach(u => URL.revokeObjectURL(u)); timer.forEach(clearInterval); timer.forEach(clearTimeout); timer = []; nextFn = null; } };
 })();

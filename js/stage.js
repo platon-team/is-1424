@@ -98,10 +98,10 @@
     constructor(box, id, o = {}) {
       const s = S[id], b = BG[s.bg]; Object.assign(this, { box, id, s, b, o, act: {}, cam: [800, 450, 1], to: [800, 450, 1], ease: .045 });
       this.el = el("view"); const back = layer(this.el, 1, "bk");
-      back.innerHTML = `<img src="${bg(s.bg)}" alt="" class="${s.flip ? "fl" : ""}"><img src="${bg(s.bg + "_b")}" alt="" class="soft ${s.flip ? "fl" : ""}">`;
-      this.soft = back.lastChild;
+      if (o.flat) this.soft = back; else { back.innerHTML = `<img src="${bg(s.bg)}" alt="" class="${s.flip ? "fl" : ""}"><img src="${bg(s.bg + "_b")}" alt="" class="soft ${s.flip ? "fl" : ""}">`;
+      this.soft = back.lastChild; }
       const add = [...(s.look || []), ...(s.add || [])];
-      if (add.length && !o.bare) { const p = this.pr = layer(this.el, 1, "pr"); this.props = add.map(([n, x, y, h, r]) => { const z = SZ["p_" + n] || [1, 1], w = h * z[0] / z[1]; const e = el("pp" + (pic(n) ? "" : " hot"), `left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px;--r:${r}deg`, pic(n) ? `<img src="${pic(n)}" alt="">` : ""); p.append(e); return e; }); }
+      if (add.length && !o.bare) this.items = add; if (this.items && !o.flat) { const p = this.pr = layer(this.el, 1, "pr"); this.props = add.map(([n, x, y, h, r]) => { const z = SZ["p_" + n] || [1, 1], w = h * z[0] / z[1]; const e = el("pp" + (pic(n) ? "" : " hot"), `left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px;--r:${r}deg`, pic(n) ? `<img src="${pic(n)}" alt="">` : ""); p.append(e); return e; }); }
       for (const [who, img, x, y, flip, from, room] of [...s.who].sort((p, q) => p[3] - q[3])) {
         if (o.only && !o.only.includes(who)) continue;
         if (from === "i") { this.act[who] = { who, inset: [img, room], x: 800, y: 900, h: 600, d: 1 }; continue; }
@@ -109,17 +109,17 @@
         l.append(a); this.act[who] = { who, el: a, l, x, y, d, flip, full, from }; this.pose(who, img);
         if (o.enter && from) a.classList.add("off", "from-" + from);
       }
-      box.append(this.el); this.size(); if (!o.w) new ResizeObserver(() => { this.size(); this.to = this.clamp(this.to); }).observe(box);
+      if (!o.flat) box.append(this.el); this.size(); if (!o.w) new ResizeObserver(() => { this.size(); this.to = this.clamp(this.to); }).observe(box);
     }
     pose(who, img) {
       const a = this.act[who]; if (!a || a.inset || a.img === img) return; a.img = img;
-      const [w, h, u] = SZ[img], H = a.h = a.full * u, W = H * w / h;
+      const [w, h, u] = SZ[img], H = a.h = a.full * u, W = H * w / h; if (this.o.flat) return;
       a.el.innerHTML = `<i style="width:${W * .95}px;left:${-W * .475}px;height:${W * .2}px;top:${-W * .11}px"></i><img src="${face(img)}" alt="" style="width:${W}px;height:${H}px;left:${-W / 2}px;top:${-H}px;--f:${a.flip ? -1 : 1}">`;
     }
     size() { this.W = this.o.w || this.box.clientWidth || innerWidth; this.H = this.o.h || this.box.clientHeight || innerHeight; this.k = Math.max(this.W / 1600, this.H / 900) * 1.035; }
     // Камера шегі: фонның шеті көрінбейді (pad – экранның төменгі жағын жауып тұрған карточканың биіктігі)
     clamp([x, y, z]) { const w = this.W / 2 / (this.k * z) + 14, h = this.H / 2 / (this.k * z) + 8; return [Math.max(w, Math.min(1600 - w, x)), Math.max(h, Math.min(900 - h + (this.pad || 0) / (this.k * z), y)), z]; }
-    look(x, y, z, jump, sharp) { this.to = this.clamp([x, y, z]); const b = sharp ? 0 : Math.max(0, Math.min(.92, (z - 1.12) * 2.4)); this.soft.style.opacity = b; if (this.pr) this.pr.style.opacity = Math.max(0, 1 - b * 1.4); if (jump) this.cam = [...this.to]; return this; }
+    look(x, y, z, jump, sharp) { this.to = this.clamp([x, y, z]); const b = sharp ? 0 : Math.max(0, Math.min(.92, (z - 1.12) * 2.4)); this.blur = b; this.soft.style.opacity = b; if (this.pr) this.pr.style.opacity = Math.max(0, 1 - b * 1.4); if (jump) this.cam = [...this.to]; return this; }
     wide(jump, z = 1) {
       const all = Object.values(this.act).filter(a => a.el), on = all.filter(a => !a.el.classList.contains("off")), A = on.length ? on : all.filter(a => a.who === "me"); for (const a of all) a.el.classList.remove("dim"); let x = 800;
       // Тік экранға сахнаның бір бөлігі ғана сыяды: екі адам сыйса – екеуі, әйтпесе бас кейіпкер
@@ -154,6 +154,46 @@
     }
   }
 
+  /* Көріністі бір суретке салу. Телефонда комикс кадрлары осылай шығады: ондаған қабаттың орнына бір шағын canvas,
+     сондықтан жад аз кетеді де, айфон бетті қайта жүктемейді. */
+  const pics = new Map(); let turn = Promise.resolve();
+  const load = u => { const had = pics.get(u); if (had) { pics.delete(u); pics.set(u, had); return had; } const p = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; }); pics.set(u, p); p.catch(() => pics.delete(u)); while (pics.size > 6) pics.delete(pics.keys().next().value); return p; };
+  // CSS сүзгілерінің матрицасы: Safari canvas-та filter қолдамайды, түсті өзіміз есептейміз
+  const mul = (a, b) => a.map((_, i) => { const r = i / 4 | 0, c = i % 4; return a[r * 4] * b[c] + a[r * 4 + 1] * b[4 + c] + a[r * 4 + 2] * b[8 + c] + (c === 3 ? a[r * 4 + 3] : 0); });
+  const matrix = css => [...css.matchAll(/(\w+)\(([\d.]+)\)/g)].reduce((m, [, f, t]) => { const v = +t, w = 1 - v;
+    return mul(f === "brightness" ? [v, 0, 0, 0, 0, v, 0, 0, 0, 0, v, 0] : f === "contrast" ? [v, 0, 0, w * 127.5, 0, v, 0, w * 127.5, 0, 0, v, w * 127.5]
+      : f === "saturate" ? [.213 + .787 * v, .715 * w, .072 * w, 0, .213 * w, .715 + .285 * v, .072 * w, 0, .213 * w, .715 * w, .072 + .928 * v, 0]
+      : [.393 + .607 * w, .769 - .769 * w, .189 - .189 * w, 0, .349 - .349 * w, .686 + .314 * w, .168 - .168 * w, 0, .272 - .272 * w, .534 - .534 * w, .131 + .869 * w, 0], m); }, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]);
+  const recolor = (c, css) => {
+    const g = c.getContext("2d"), d = g.getImageData(0, 0, c.width, c.height), p = d.data, m = matrix(css);
+    for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const r = p[i], q = p[i + 1], b = p[i + 2]; p[i] = m[0] * r + m[1] * q + m[2] * b + m[3]; p[i + 1] = m[4] * r + m[5] * q + m[6] * b + m[7]; p[i + 2] = m[8] * r + m[9] * q + m[10] * b + m[11]; }
+    g.putImageData(d, 0, 0);
+  };
+  const free = c => { c.width = c.height = 0; };
+  const sheet = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+  async function draw(v, c, px, tone) {
+    const { s, b, W, H, k } = v, [x, y, z] = v.cam, w = Math.round(W * px), h = Math.round(H * px), soft = v.blur || 0, g0 = sheet(w, h), g = g0.getContext("2d"), acts = Object.values(v.act).filter(a => a.el && !a.el.classList.contains("off")).map(a => ({ ...a, dim: a.el.classList.contains("dim") }));
+    const cam = (g, d) => { const q = k * (1 + (z - 1) * d); g.setTransform(q * px, 0, 0, q * px, (W / 2 + (-800 - (x - 800) * d) * q) * px, (H / 2 + (-450 - (y - 450) * d) * q) * px); };
+    const put = (g, i, X, Y, A, B, flip) => { g.save(); if (flip) { g.translate(X * 2 + A, 0); g.scale(-1, 1); } g.drawImage(i, X, Y, A, B); g.restore(); };
+    g.imageSmoothingQuality = "high"; cam(g, 1); if (soft < .9) put(g, await load(bg(s.bg)), 0, 0, 1600, 900, s.flip);
+    if (soft) { const i = await load(bg(s.bg + "_b")); g.globalAlpha = soft; put(g, i, 0, 0, 1600, 900, s.flip); }
+    const pr = Math.max(0, 1 - soft * 1.4);
+    if (pr) for (const [n, X, Y, T, r] of v.items || []) { if (!pic(n)) continue; const q = SZ["p_" + n] || [1, 1], A = T * q[0] / q[1], i = await load(pic(n)); g.save(); g.globalAlpha = pr; g.translate(X, Y); g.rotate(r * Math.PI / 180); g.shadowColor = "rgba(8,12,14,.5)"; g.shadowBlur = 8 * k * px; g.shadowOffsetY = 4 * k * px; g.drawImage(i, -A / 2, -T / 2, A, T); g.restore(); }
+    g.globalAlpha = 1;
+    // Кейіпкерлердің реңі бөлек: әрқайсысы жеке парақта боялып, сурет үстіне түседі
+    for (const a of acts) {
+      const i = await load(face(a.img)), [iw, ih] = SZ[a.img], B = a.h, A = B * iw / ih, css = (a.dim ? "brightness(.62) saturate(.8) " : "") + (b.c || ""), t = css ? sheet(w, h) : g0, q = t.getContext("2d");
+      q.imageSmoothingQuality = "high"; cam(q, a.d); q.save(); q.translate(a.x, a.y - A * .01); q.scale(A * .475, A * .1); const f = q.createRadialGradient(0, 0, 0, 0, 0, 1); f.addColorStop(0, "rgba(8,12,14,.6)"); f.addColorStop(.96, "rgba(8,12,14,0)"); q.fillStyle = f; q.fillRect(-1, -1, 2, 2); q.restore();
+      put(q, i, a.x - A / 2, a.y - B, A, B, a.flip); if (t !== g0) { recolor(t, css); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); free(t); }
+    }
+    if (tone) recolor(g0, tone); if (c.dead) return free(g0);
+    // Дайын кадр – кәдімгі сурет: canvas айфонда жеке қабат болып, үстіндегінің бәрін де қабатқа айналдырады
+    const url = await new Promise(r => { try { g0.toBlob(r, "image/jpeg", .9); } catch { r(null); } }).then(u => u && URL.createObjectURL(u)); if (!url) { g0.className = "flat"; c.replaceWith(g0); return; }
+    free(g0); if (c.dead) return URL.revokeObjectURL(url); c.src = url; await c.decode?.().catch(() => {});
+  }
+  // Кадрлар кезекпен салынады: бір мезетте бір ғана үлкен сурет ашылады
+  const paint = (v, c, px, tone) => turn = turn.then(() => c.dead || draw(v, c, px, tone)).catch(e => console.warn("кадр:", e.message || "сурет жүктелмеді"));
+
   // Ірі план: әрекеттің суреті
   const FX = { transfer: "phone", pay: "phone", call: "phone", hotline: "phone", give: "give", hand: "hand", refuse: "refuse", take: "take", door: "door", sign: "sign", type: "type", erase: "type", back: "back", shake: "shake", copy: "copy", walk: "walk", speak: "speak", write: "write", hold: "hold", count: "count" };
   // Әңгіме суретінде сахнада жоқ, бірақ сөз соған арналған адам
@@ -176,5 +216,5 @@
   function thumb(box, id, shot) { const v = new View(box, id, { w: 400, h: 225 }); v.el.classList.add("still"); if (shot) v.face("me", .5, .42, .62, 1); else v.wide(1); v.draw(0, 0, 0, 1); new ResizeObserver(() => box.style.setProperty('--ts', box.clientWidth / 400)).observe(box); return v; }
   const preload = () => Promise.race([new Promise(r => setTimeout(r, 2500)), Promise.all(["board", "archive"].map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = bg(n); })))]);
   const warm = (id, fx = []) => { const s = S[id]; if (!s) return; [bg(s.bg), bg(s.bg + "_b"), ...s.who.map(w => face(w[1])), ...fx.filter(a => FX[a]).map(a => bg("x_" + FX[a]))].forEach(u => { new Image().src = u; }); };
-  window.STAGE = { S, BG, SZ, T, View, art, icon, thumb, preload, warm, HERO, FX, bg, pic, face };
+  window.STAGE = { S, BG, SZ, T, View, art, icon, thumb, preload, warm, HERO, FX, bg, pic, face, paint };
 })();
