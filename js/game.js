@@ -72,7 +72,7 @@
   let token = 0;                          // экран ауысқанда ескі сценарий тоқтайды
   const sleep = ms => { const t = token; return new Promise(r => setTimeout(() => t === token && r(), ms)); };
   const toast = t => { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 3600); };
-  const screen = cls => { token++; advance = null; relay = null; window.FILM?.stop(); for (const v of live) if (v !== view) live.delete(v); over.replaceChildren(); ui.replaceChildren(); document.body.className = (cls || "") + (cls === "play-on" && chatOn ? " chat-on" : ""); };
+  const screen = cls => { token++; advance = null; relay = null; window.FILM?.stop(); try { sessionStorage.removeItem("comic"); } catch { /* сақтау рұқсатсыз */ } for (const v of live) if (v !== view) live.delete(v); over.replaceChildren(); ui.replaceChildren(); document.body.className = (cls || "") + (cls === "play-on" && chatOn ? " chat-on" : ""); };
 
   /* ---------- камера, ауа ---------- */
   let view = null, born = performance.now(), mx = 0, my = 0, air = "dust", cx = 0, cy = 0;
@@ -352,11 +352,16 @@
     FILM.run({ ...reel(s, db.routes[id] || sample(s, o)), end: () => gallery(0), again: () => replay(id) });
   }
   // Комикс: оқырман өз қарқынымен парақтайды, басқа жолды аяқталу батырмаларымен ашады
-  function comic(s, p, y = 0) {
-    screen("comic-on"); grade(60); SND.rain(0); SND.mood("mid"); go("plain", "mid"); const o = resolve(s, p);
-    const ends = () => h("div", { class: "ends" }, h("span", {}, U.comicEnd), ...OUT.map(x => h("button", { class: x + (x === o ? " on" : ""), onclick: () => { SND.fx("paper"); comic(s, x === o ? p : db.routes[s.id + "_" + x] || sample(s, x)); } }, T.outcome[x])));
-    FILM.read({ ...reel(s, p), y, head: [h("h1", {}, s.title), h("p", { class: "lead" }, s.hero), h("p", { class: "lead" }, U.comicHint), ends()],
-      foot: [ends(), btn(U.play1, () => play(s, [])), btn(U.comic, shelf, "btn alt"), btn(U.home, menu, "btn alt")] });
+  function comic(s, p, page = 0) {
+    screen("comic-on"); grade(60); SND.rain(0); SND.mood("mid"); go("plain", "mid"); let o = resolve(s, p), book; const mine = { [o]: p };
+    // Телефон бетті өзі қайта жүктеп жіберсе, комикс дәл осы беттен ашылады
+    const keep = i => { try { sessionStorage.comic = JSON.stringify([s.id, p, i]); } catch { /* сақтау рұқсатсыз */ } };
+    // Комикстің соңында таңдалса, дәл осы жолға ең ұқсасы алынады: оқиға қай беттен бөлінсе, сол бет ашылады
+    const close = x => { let best, top = -1; walk(s, [], q => { if (resolve(s, q) !== x) return; let k = 0; while (k < q.length && k < p.length && q[k][0] === p[k][0] && q[k][1] === p[k][1]) k++; if (k > top) { best = q; top = k; } }); return best; };
+    const pick = (x, low) => { if (x === o) return; SND.fx("paper"); o = x; p = low && close(x) || mine[x] || db.routes[s.id + "_" + x] || sample(s, x); for (const b of ui.querySelectorAll(".comic .ends button")) b.classList.toggle("on", b.classList.contains(x)); const k = book.show(reel(s, p)); if (low) { book.go(k); toast(`${T.outcome[x]}. ${LANG.page(k + 1)}`); } keep(low ? k : 0); };
+    const ends = low => h("div", { class: "ends" }, h("span", {}, U.comicEnd), ...OUT.map(x => h("button", { class: x + (x === o ? " on" : ""), onclick: () => pick(x, low) }, T.outcome[x])));
+    book = FILM.read({ ...reel(s, p), at: keep, head: [h("h1", {}, s.title), h("p", { class: "lead" }, s.hero), h("p", { class: "lead" }, U.comicHint), ends(false)],
+      foot: [ends(true), btn(U.play1, () => play(s, [])), btn(U.comic, shelf, "btn alt"), btn(U.home, menu, "btn alt")] }); if (page) book.go(page); keep(page);
   }
   function shelf() {
     screen("page-on"); grade(60); go("plain", "mid");
@@ -446,5 +451,10 @@
   });
   document.addEventListener("animationend", e => { if (e.animationName === "shake") document.body.classList.remove("shake"); });
 
-  STAGE.preload().then(menu);
+  // Комикс оқып отырғанда бет қайта жүктелсе, сол жерден жалғасады; екі реттен артық қайталанса, мәзір ашылады
+  const resume = () => {
+    try { const [id, p, i] = JSON.parse(sessionStorage.comic), n = +sessionStorage.again || 0; sessionStorage.again = n + 1; setTimeout(() => sessionStorage.removeItem("again"), 8000); if (n < 2 && ST[id]) { lit = true; return comic(ST[id], p, i); } } catch { /* комикс ашылмаған */ }
+    menu();
+  };
+  STAGE.preload().then(resume);
 })();

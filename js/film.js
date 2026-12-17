@@ -85,19 +85,33 @@
       });
   }
 
-  /* Комикс: беттер төмен қарай парақталады, камера да, уақыт та жоқ – оқырман өзі оқиды */
-  function read(o) {
-    const { U, ui, h } = o, film = o.tall(); gone++; PW = film ? 860 : 1600;
-    const root = h("div", { class: "comic", tabindex: "-1" }, h("header", {}, ...o.head)), pages = pagesOf(o, true), io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); e.target.make(); }), { root, rootMargin: "900px 0px" });
-    ui.append(root);
-    pages.forEach((pg, pi) => {
+  /* Комикс: беттер төмен қарай парақталады, камера да, уақыт та жоқ – оқырман өзі оқиды.
+     Басқа аяқталу таңдалса, тек өзгерген беттер ауысады: комикс қайта ашылмайды, оқырман орнында қалады.
+     Экраннан алыс беттердің суреттері босатылады, әйтпесе телефонның жады толып, браузер сайтты өзі қайта жүктейді. */
+  function read(o0) {
+    const { ui, h } = o0, film = o0.tall(); gone++; PW = film ? 860 : 1600;
+    const root = h("div", { class: "comic", tabindex: "-1" }, h("header", {}, ...o0.head)), foot = h("footer", { class: "row" }, ...o0.foot); let sheets = [];
+    const near = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.make()), { root, rootMargin: `${Math.min(900, innerHeight * 1.5)}px 0px` });
+    const far = new IntersectionObserver(es => es.forEach(e => e.isIntersecting || e.target.drop()), { root, rootMargin: `${Math.min(2600, innerHeight * 3)}px 0px` });
+    const seen = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && sheets.includes(e.target) && o0.at(sheets.indexOf(e.target))), { root, rootMargin: "-45% 0px -54% 0px" });
+    const sheetOf = (o, pg, pi, key) => {
       const n = pg.list.length, ph = (PLAN[n] || PLAN[9]).length * 430 + GAP, bs = film ? strip(pg.list) : boxes(n, pi % 2, ph), H = film ? bs[n - 1].y + bs[n - 1].h + GAP : ph;
-      const sheet = h("section", { class: "sheet", "aria-label": `${LANG.page(pi + 1)}`, css: `aspect-ratio:${PW}/${H}` }), no = h("span", { class: "no" }, String(pi + 1)); root.append(sheet, no);
-      sheet.make = () => { pg.el = h("div", { class: "pg on", css: `left:0;top:0;width:${PW}px;height:${H}px` }); sheet.append(pg.el); fill(o, pg, pi, bs, 0, 0, film); for (const q of pg.list) { q.go?.(); if (q.v) { q.still(); o.live.delete(q.v); } q.el.classList.add("on", "set", "txt"); } };
-      io.observe(sheet);
-    });
-    const fit = () => root.style.setProperty("--z", root.querySelector(".sheet").clientWidth / PW); new ResizeObserver(fit).observe(root); fit();
-    root.append(h("footer", { class: "row" }, ...o.foot)); root.focus({ preventScroll: true });
+      const sheet = h("section", { class: "sheet", "aria-label": LANG.page(pi + 1), css: `aspect-ratio:${PW}/${H}` }); sheet.key = key; sheet.no = h("span", { class: "no" }, String(pi + 1));
+      sheet.make = () => { if (pg.el) return; pg.el = h("div", { class: "pg on", css: `left:0;top:0;width:${PW}px;height:${H}px` }); sheet.append(pg.el); fill(o, pg, pi, bs, 0, 0, film); for (const q of pg.list) { q.go?.(); if (q.v) { q.still(); o.live.delete(q.v); } q.el.classList.add("on", "set", "txt"); } };
+      sheet.drop = () => { if (!pg.el) return; pg.el.remove(); pg.el = null; for (const q of pg.list) q.el = q.v = q.go = q.still = null; };
+      return sheet;
+    };
+    // Қай беттен бастап өзгергенін қайтарады
+    const show = o => {
+      const list = pagesOf(o, true).map((pg, i) => [pg, i, JSON.stringify(pg)]); let k = 0; while (k < list.length && sheets[k]?.key === list[k][2]) k++;
+      for (const x of sheets.splice(k)) { for (const w of [near, far, seen]) w.unobserve(x); x.drop(); x.no.remove(); x.remove(); }
+      for (const [pg, i, key] of list.slice(k)) { const x = sheetOf(o, pg, i, key); sheets.push(x); foot.before(x, x.no); for (const w of [near, far, seen]) w.observe(x); }
+      return k;
+    };
+    const go = i => { const x = sheets[i]; if (x) { x.make(); root.scrollTop += x.getBoundingClientRect().top - root.getBoundingClientRect().top - 60; } };
+    ui.append(root); root.append(foot); show(o0);
+    const fit = () => root.style.setProperty("--z", root.querySelector(".sheet").clientWidth / PW); new ResizeObserver(fit).observe(root); fit(); root.focus({ preventScroll: true });
+    return { show, go };
   }
 
   async function run(o) {
